@@ -1,0 +1,164 @@
+{% extends "templates/base.html" %}
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block body_class %}{% endblock %}
+{% block head_include %}
+    <link type="text/css" rel="stylesheet" href="{{ '/assets/kreativ_ess/css/kreativ_ess.bundle.css' | abs_url }}">
+    <link rel="manifest" href="{{ '/assets/kreativ_ess/manifest.json' | abs_url }}">
+    <meta name="theme-color" content="#1a73e8">
+{% endblock %}
+{% block base_scripts %}
+    <script src="{{ '/assets/kreativ_ess/js/kreativ_ess.bundle.js' | abs_url }}"></script>
+    <script>
+        window.frappe = {};
+        window._version_number = "{{ build_version }}";
+        frappe.ready_events = [];
+        frappe.ready = function(fn) { frappe.ready_events.push(fn); };
+        window.dev_server = {{ dev_server }};
+        window.socketio_port = {{ (frappe.socketio_port or 9000) }};
+        window.show_language_picker = {{ show_language_picker or 'false' }};
+    </script>
+    {{ include_script('frappe-web.bundle.js') }}
+{% endblock %}
+{% block content %}
+<!-- Kreativ ESS PWA -->
+
+<!-- Login Screen -->
+<div id="screen-login" class="ess-screen ess-login">
+    <svg class="ess-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <rect width="120" height="120" rx="20" fill="#1a73e8"/>
+        <text x="60" y="50" text-anchor="middle" fill="white" font-size="28" font-weight="bold" font-family="sans-serif">KG</text>
+        <text x="60" y="80" text-anchor="middle" fill="white" font-size="12" font-family="sans-serif">ESS</text>
+    </svg>
+    <h2>Kreativ Gravures</h2>
+    <p>Employee Self Service</p>
+    <div class="ess-form-group">
+        <label>User ID</label>
+        <input type="text" id="login-user" class="ess-input" placeholder="Enter your user ID" autocomplete="username">
+    </div>
+    <div class="ess-form-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" class="ess-input" placeholder="Enter password" autocomplete="current-password">
+    </div>
+    <button class="ess-btn ess-btn-primary" onclick="handle_login()">Sign In</button>
+    <div id="login-error" style="margin-top:12px"></div>
+</div>
+
+<!-- Dashboard Screen -->
+<div id="screen-dashboard" class="ess-screen">
+    <div class="ess-header">
+        <h1>Kreativ ESS</h1>
+        <button class="ess-header-btn" onclick="do_logout()">⏏</button>
+    </div>
+    <div id="dashboard-content"></div>
+</div>
+
+<!-- Attendance Screen -->
+<div id="screen-attendance" class="ess-screen">
+    <div class="ess-header">
+        <button class="ess-header-btn" onclick="show_screen('dashboard')">←</button>
+        <h1>Attendance</h1>
+        <div></div>
+    </div>
+    <div id="attendance-content"></div>
+</div>
+
+<!-- Leave Screen -->
+<div id="screen-leave" class="ess-screen">
+    <div class="ess-header">
+        <button class="ess-header-btn" onclick="show_screen('dashboard')">←</button>
+        <h1>Leave</h1>
+        <div></div>
+    </div>
+    <div id="leave-content"></div>
+</div>
+
+<!-- Expense Screen -->
+<div id="screen-expense" class="ess-screen">
+    <div class="ess-header">
+        <button class="ess-header-btn" onclick="show_screen('dashboard')">←</button>
+        <h1>Expense</h1>
+        <div></div>
+    </div>
+    <div id="expense-content"></div>
+</div>
+
+<!-- Salary Screen -->
+<div id="screen-salary" class="ess-screen">
+    <div class="ess-header">
+        <button class="ess-header-btn" onclick="show_screen('dashboard')">←</button>
+        <h1>Salary Slip</h1>
+        <div></div>
+    </div>
+    <div id="salary-content"></div>
+</div>
+
+<!-- Tasks Screen -->
+<div id="screen-tasks" class="ess-screen">
+    <div class="ess-header">
+        <button class="ess-header-btn" onclick="show_screen('dashboard')">←</button>
+        <h1>Tasks</h1>
+        <div></div>
+    </div>
+    <div id="tasks-content"></div>
+</div>
+
+<!-- Directory Screen -->
+<div id="screen-directory" class="ess-screen">
+    <div class="ess-header">
+        <button class="ess-header-btn" onclick="show_screen('dashboard')">←</button>
+        <h1>Directory</h1>
+        <div></div>
+    </div>
+    <div id="directory-content"></div>
+</div>
+
+<!-- Bottom Navigation -->
+<div class="ess-bottom-nav" id="bottom-nav" style="display:none">
+    <div class="ess-nav-item active" onclick="show_screen('dashboard')">
+        <span class="ess-nav-icon">🏠</span>
+        <span>Home</span>
+    </div>
+    <div class="ess-nav-item" onclick="show_screen('attendance')">
+        <span class="ess-nav-icon">📍</span>
+        <span>Attendance</span>
+    </div>
+    <div class="ess-nav-item" onclick="show_screen('leave')">
+        <span class="ess-nav-icon">📅</span>
+        <span>Leave</span>
+    </div>
+    <div class="ess-nav-item" onclick="show_screen('tasks')">
+        <span class="ess-nav-icon">✅</span>
+        <span>Tasks</span>
+    </div>
+    <div class="ess-nav-item" onclick="do_logout()">
+        <span class="ess-nav-icon">👤</span>
+        <span>Logout</span>
+    </div>
+</div>
+
+<script>
+async function handle_login() {
+    const user = document.getElementById("login-user").value.trim();
+    const pass = document.getElementById("login-pass").value;
+    const err_el = document.getElementById("login-error");
+    if (!user || !pass) { err_el.innerHTML = '<div class="ess-error">Please enter credentials</div>'; return; }
+    err_el.innerHTML = '<div class="ess-loading">Signing in...</div>';
+    try {
+        await do_login(user, pass);
+        document.getElementById("bottom-nav").style.display = "flex";
+        show_screen("dashboard");
+    } catch (e) {
+        err_el.innerHTML = `<div class="ess-error">${e.message || "Login failed"}</div>`;
+    }
+}
+
+// Enter key on password field
+document.addEventListener("DOMContentLoaded", function() {
+    const pass = document.getElementById("login-pass");
+    if (pass) pass.addEventListener("keypress", function(e) { if (e.key === "Enter") handle_login(); });
+});
+</script>
+
+{% endblock %}
