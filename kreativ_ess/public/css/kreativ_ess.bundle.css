@@ -280,6 +280,17 @@ body.ess-page [class*="gc-env-marker"] { display: none !important; }
 	border-radius: var(--r-lg);
 }
 
+img.login__logo {
+	width: 240px;
+	height: auto;
+	max-width: 80vw;
+	background: var(--ink-800);
+	border-radius: var(--r-md);
+	object-fit: contain;
+	padding: 14px 20px;
+	margin-bottom: 12px;
+}
+
 .login__title {
 	margin: 0;
 	font-size: 1.5rem;
