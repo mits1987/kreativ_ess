@@ -24,6 +24,14 @@
   --kg-info-on: var(--kg-primary-on);
   --kg-info-muted: var(--kg-primary-muted);
 
+  /* ---- Extended Colors for Actions ---- */
+  --kg-purple: oklch(50% 0.20 280deg);
+  --kg-purple-on: oklch(100% 0 0deg);
+  --kg-purple-muted: oklch(90% 0.06 280deg);
+  --kg-secondary: oklch(45% 0.15 220deg);
+  --kg-secondary-on: oklch(100% 0 0deg);
+  --kg-secondary-muted: oklch(90% 0.05 220deg);
+
   /* ---- Surface / Background ---- */
   --kg-bg: oklch(98% 0 0deg);
   --kg-surface: oklch(100% 0 0deg);
