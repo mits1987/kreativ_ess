@@ -1,1 +1,2 @@
 kreativ_ess.patches.v1_0.add_ess_fields
+kreativ_ess.patches.v1_0.add_ess_page_permission

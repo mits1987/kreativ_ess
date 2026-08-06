@@ -48,6 +48,7 @@ after_migrate = "kreativ_ess.install.after_install"
 
 patches = [
     "kreativ_ess.patches.v1_0.add_ess_fields",
+    "kreativ_ess.patches.v1_0.add_ess_page_permission",
 ]
 
 # ---------------------------------------------------------------------------

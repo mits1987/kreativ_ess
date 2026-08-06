@@ -15,11 +15,6 @@
 
 {% block script %}
 	<script>
-		// Resolved in ess.py, not in Jinja. The previous template read
-		// `frappe.socketio_port` and `frappe.local.site` off the sandboxed
-		// module — neither is exposed there, so they rendered empty and
-		// produced `window.socketio_port = ;`, a SyntaxError that killed the
-		// whole inline block.
 		window.ess_csrf_token = "{{ csrf_token }}";
 	</script>
 	{{ include_script('kreativ_ess.bundle.js') }}
@@ -30,96 +25,208 @@
 	You are offline. Punches cannot be recorded until you reconnect.
 </div>
 
-<main class="app">
-
-	<!-- Sign in -->
-	<section id="screen-login" class="screen is-active">
-		<div class="login">
-			<div class="mark" aria-hidden="true">KG</div>
-			<h1 class="login__title">Kreativ Gravures</h1>
-			<p class="login__sub">Employee Self Service</p>
-
-			<form id="login-form" class="login__form" novalidate>
-				<label class="label" for="login-user">User ID</label>
-				<input type="text" id="login-user" class="field" autocomplete="username"
-					autocapitalize="none" spellcheck="false" required>
-
-				<label class="label" for="login-pass">Password</label>
-				<div class="field-group">
-					<input type="password" id="login-pass" class="field"
-						autocomplete="current-password" required>
-					<button type="button" class="reveal" data-action="reveal-password"
-						aria-pressed="false" aria-label="Show password">Show</button>
-				</div>
-
-				<p id="login-error" class="form-error" aria-live="polite"></p>
-				<button type="submit" class="btn btn--primary btn--block">Sign in</button>
-			</form>
+<div class="ess-app">
+	<!-- Sidebar -->
+	<aside id="sidebar" class="sidebar" aria-label="Main navigation" hidden>
+		<div class="sidebar__brand">
+			<div class="sidebar__logo" aria-hidden="true">KG</div>
+			<span class="sidebar__brand-text">Kreativ ESS</span>
 		</div>
-	</section>
 
-	<!-- Dashboard -->
-	<section id="screen-dashboard" class="screen">
+		<nav class="sidebar__nav" role="navigation">
+			<div class="sidebar__section-label">Main</div>
+			<button class="sidebar__item is-active" data-screen="dashboard" aria-current="page">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+				<span>Home</span>
+			</button>
+			<button class="sidebar__item" data-screen="attendance">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+				<span>Attendance</span>
+			</button>
+			<button class="sidebar__item" data-screen="leave">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+				<span>Leave</span>
+			</button>
+			<button class="sidebar__item" data-screen="salary">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+				<span>Salary</span>
+			</button>
+			<button class="sidebar__item" data-screen="holidays">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+				<span>Holidays</span>
+			</button>
+			<button class="sidebar__item" data-screen="directory">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+				<span>Directory</span>
+			</button>
+
+			<div class="sidebar__divider"></div>
+
+			<div class="sidebar__section-label">Sales</div>
+			<button class="sidebar__item" data-screen="quotations">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+				<span>Quotations</span>
+			</button>
+			<button class="sidebar__item" data-screen="orders">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+				<span>Orders</span>
+			</button>
+
+			<div class="sidebar__divider"></div>
+
+			<div class="sidebar__section-label">Finance</div>
+			<button class="sidebar__item" data-screen="payments">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+				<span>Payments</span>
+			</button>
+			<button class="sidebar__item" data-screen="expenses">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+				<span>Expenses</span>
+			</button>
+
+			<div class="sidebar__divider"></div>
+
+			<div class="sidebar__section-label">Projects</div>
+			<button class="sidebar__item" data-screen="tasks">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"></path></svg>
+				<span>Tasks</span>
+			</button>
+			<button class="sidebar__item" data-screen="issues">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+				<span>Issues</span>
+			</button>
+			<button class="sidebar__item" data-screen="todos">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"></path></svg>
+				<span>To-Dos</span>
+			</button>
+
+			<div class="sidebar__divider"></div>
+
+			<button class="sidebar__item sidebar__logout" data-action="logout">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+				<span>Sign out</span>
+			</button>
+		</nav>
+	</aside>
+
+	<!-- Main area with topbar and content -->
+	<div class="main-area">
+		<!-- Topbar (mobile) -->
 		<header class="topbar">
-			<h1 class="topbar__title">Kreativ ESS</h1>
+			<button id="sidebar-toggle" class="btn btn--icon topbar__menu" aria-label="Open menu" aria-expanded="false">
+				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+			</button>
+			<h1 id="topbar-title" class="topbar__title">Kreativ ESS</h1>
 			<button class="btn btn--quiet btn--sm" data-action="logout">Sign out</button>
 		</header>
-		<div id="dashboard-body" class="body"></div>
-	</section>
 
-	<!-- Attendance -->
-	<section id="screen-attendance" class="screen">
-		<header class="topbar">
-			<button class="btn btn--quiet btn--sm" data-screen="dashboard"
-				aria-label="Back to dashboard">Back</button>
-			<h1 class="topbar__title">Attendance</h1>
-			<span class="topbar__spacer"></span>
-		</header>
-		<div id="attendance-body" class="body"></div>
-	</section>
+		<!-- Content area -->
+		<div class="content-area">
+			<main class="app">
 
-	<!-- Leave -->
-	<section id="screen-leave" class="screen">
-		<header class="topbar">
-			<button class="btn btn--quiet btn--sm" data-screen="dashboard"
-				aria-label="Back to dashboard">Back</button>
-			<h1 class="topbar__title">Leave</h1>
-			<span class="topbar__spacer"></span>
-		</header>
-		<div id="leave-body" class="body"></div>
-	</section>
+				<!-- Sign in -->
+				<section id="screen-login" class="screen is-active">
+					<div class="login">
+						<div class="mark" aria-hidden="true">KG</div>
+						<h1 class="login__title">Kreativ Gravures</h1>
+						<p class="login__sub">Employee Self Service</p>
 
-	<!-- Salary -->
-	<section id="screen-salary" class="screen">
-		<header class="topbar">
-			<button class="btn btn--quiet btn--sm" data-screen="dashboard"
-				aria-label="Back to dashboard">Back</button>
-			<h1 class="topbar__title">Salary slips</h1>
-			<span class="topbar__spacer"></span>
-		</header>
-		<div id="salary-body" class="body"></div>
-	</section>
+						<form id="login-form" class="login__form" novalidate>
+							<label class="label" for="login-user">User ID</label>
+							<input type="text" id="login-user" class="field" autocomplete="username"
+								autocapitalize="none" spellcheck="false" required>
 
-	<!-- Directory -->
-	<section id="screen-directory" class="screen">
-		<header class="topbar">
-			<button class="btn btn--quiet btn--sm" data-screen="dashboard"
-				aria-label="Back to dashboard">Back</button>
-			<h1 class="topbar__title">Directory</h1>
-			<span class="topbar__spacer"></span>
-		</header>
-		<div id="directory-body" class="body"></div>
-	</section>
+							<label class="label" for="login-pass">Password</label>
+							<div class="field-group">
+								<input type="password" id="login-pass" class="field"
+									autocomplete="current-password" required>
+								<button type="button" class="reveal" data-action="reveal-password"
+									aria-pressed="false" aria-label="Show password">Show</button>
+							</div>
 
-</main>
+							<p id="login-error" class="form-error" aria-live="polite"></p>
+							<button type="submit" class="btn btn--primary btn--block">Sign in</button>
+						</form>
+					</div>
+				</section>
 
-<nav id="bottom-nav" class="tabbar" aria-label="Main" hidden>
-	<button class="tabbar__item" data-screen="dashboard">Home</button>
-	<button class="tabbar__item" data-screen="attendance">Attendance</button>
-	<button class="tabbar__item" data-screen="salary">Salary</button>
-	<button class="tabbar__item" data-screen="leave">Leave</button>
-	<button class="tabbar__item" data-screen="directory">Directory</button>
-</nav>
+				<!-- Dashboard -->
+				<section id="screen-dashboard" class="screen">
+					<div id="dashboard-body" class="body"></div>
+				</section>
+
+				<!-- Attendance -->
+				<section id="screen-attendance" class="screen">
+					<div id="attendance-body" class="body"></div>
+				</section>
+
+				<!-- Leave -->
+				<section id="screen-leave" class="screen">
+					<div id="leave-body" class="body"></div>
+				</section>
+
+				<!-- Salary -->
+				<section id="screen-salary" class="screen">
+					<div id="salary-body" class="body"></div>
+				</section>
+
+				<!-- Holidays -->
+				<section id="screen-holidays" class="screen">
+					<div id="holidays-body" class="body"></div>
+				</section>
+
+				<!-- Directory -->
+				<section id="screen-directory" class="screen">
+					<div id="directory-body" class="body"></div>
+				</section>
+
+				<!-- Quotations -->
+				<section id="screen-quotations" class="screen">
+					<div id="quotations-body" class="body"></div>
+				</section>
+
+				<!-- Orders -->
+				<section id="screen-orders" class="screen">
+					<div id="orders-body" class="body"></div>
+				</section>
+
+				<!-- Payments -->
+				<section id="screen-payments" class="screen">
+					<div id="payments-body" class="body"></div>
+				</section>
+
+				<!-- Expenses -->
+				<section id="screen-expenses" class="screen">
+					<div id="expenses-body" class="body"></div>
+				</section>
+
+				<!-- Tasks -->
+				<section id="screen-tasks" class="screen">
+					<div id="tasks-body" class="body"></div>
+				</section>
+
+				<!-- Issues -->
+				<section id="screen-issues" class="screen">
+					<div id="issues-body" class="body"></div>
+				</section>
+
+				<!-- To-Dos -->
+				<section id="screen-todos" class="screen">
+					<div id="todos-body" class="body"></div>
+				</section>
+
+				<!-- Profile -->
+				<section id="screen-profile" class="screen">
+					<div id="profile-body" class="body"></div>
+				</section>
+
+			</main>
+		</div>
+	</div>
+
+	<!-- Sidebar overlay (mobile) -->
+	<div id="sidebar-overlay" class="sidebar-overlay"></div>
+</div>
 
 <div id="toast-host" class="toast-host" aria-live="polite"></div>
 {% endblock %}

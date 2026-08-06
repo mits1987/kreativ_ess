@@ -31,6 +31,7 @@ from frappe import _
 from frappe.auth import LoginManager
 
 from kreativ_ess.api._base import current_employee
+from kreativ_ess.doctype.ess_page_permission.ess_page_permission import get_user_allowed_pages
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -55,6 +56,8 @@ def login(usr: str = None, pwd: str = None) -> dict:
 
     # The session changed, so the CSRF token the page was served with is stale.
     # Hand back a fresh one; the client must swap it in before its next POST.
+    allowed_pages = get_user_allowed_pages(frappe.session.user)
+    is_admin = frappe.session.user == "Administrator" or "System Manager" in frappe.get_roles(frappe.session.user)
     return {
         "user": frappe.session.user,
         "full_name": frappe.utils.get_fullname(frappe.session.user),
@@ -64,6 +67,8 @@ def login(usr: str = None, pwd: str = None) -> dict:
         "department": emp.get("department"),
         "image": emp.get("image"),
         "csrf_token": frappe.sessions.get_csrf_token(),
+        "allowed_pages": allowed_pages,
+        "is_admin": is_admin,
     }
 
 
@@ -88,6 +93,8 @@ def whoami() -> dict:
     route back to login. One call fixes that.
     """
     emp = current_employee(["name", "employee_name", "designation", "department", "image"])
+    allowed_pages = get_user_allowed_pages(frappe.session.user)
+    is_admin = frappe.session.user == "Administrator" or "System Manager" in frappe.get_roles(frappe.session.user)
     return {
         "user": frappe.session.user,
         "full_name": frappe.utils.get_fullname(frappe.session.user),
@@ -97,4 +104,6 @@ def whoami() -> dict:
         "department": emp.get("department"),
         "image": emp.get("image"),
         "csrf_token": frappe.sessions.get_csrf_token(),
+        "allowed_pages": allowed_pages,
+        "is_admin": is_admin,
     }
