@@ -816,8 +816,16 @@ img.login__logo {
 		transform: translateX(0);
 	}
 
+	.sidebar[hidden] {
+		display: none;
+	}
+
 	.topbar {
 		display: flex;
+	}
+
+	.topbar[hidden] {
+		display: none;
 	}
 
 	.content-area {
