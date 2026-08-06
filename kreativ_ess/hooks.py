@@ -16,8 +16,4 @@ website_route_rules = [
     },
 ]
 
-# Includes
-app_include_css = "/assets/kreativ_ess/css/kreativ_ess.bundle.css"
-app_include_js = "/assets/kreativ_ess/js/kreativ_ess.bundle.js"
-
 # No git hooks needed for now

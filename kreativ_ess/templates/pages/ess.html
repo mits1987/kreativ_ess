@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#1a73e8">
 {% endblock %}
 {% block base_scripts %}
-    <script src="{{ '/assets/kreativ_ess/dist/js/kreativ_ess.bundle.js' | abs_url }}"></script>
+    <script src="{{ '/assets/kreativ_ess/js/kreativ_ess.bundle.js' | abs_url }}"></script>
     <script>
         window.frappe = {};
         window._version_number = "{{ build_version }}";
@@ -145,6 +145,18 @@
     <a class="bottom-nav-item" href="#" onclick="show_screen('leave'); return false;">
       <span class="bottom-nav-icon" aria-hidden="true">📅</span>
       <span>Leave</span>
+    </a>
+    <a class="bottom-nav-item" href="#" onclick="show_screen('expense'); return false;">
+      <span class="bottom-nav-icon" aria-hidden="true">💰</span>
+      <span>Expense</span>
+    </a>
+    <a class="bottom-nav-item" href="#" onclick="show_screen('salary'); return false;">
+      <span class="bottom-nav-icon" aria-hidden="true">📄</span>
+      <span>Salary</span>
+    </a>
+    <a class="bottom-nav-item" href="#" onclick="show_screen('directory'); return false;">
+      <span class="bottom-nav-icon" aria-hidden="true">👥</span>
+      <span>Directory</span>
     </a>
     <a class="bottom-nav-item" href="#" onclick="show_screen('tasks'); return false;">
       <span class="bottom-nav-icon" aria-hidden="true">✅</span>
