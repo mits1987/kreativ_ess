@@ -394,6 +394,13 @@ select.input { padding-right: var(--space-10); appearance: none; cursor: pointer
 .bg-purple-muted { background: var(--kg-purple-muted); }
 .bg-secondary-muted { background: var(--kg-secondary-muted); }
 
+/* Hide Cloudflare environment marker on ESS page */
+.ess-page .gc-env-marker,
+.ess-page [class*="gc-env-marker"],
+.ess-page .has-gc-env-marker > .gc-env-marker {
+  display: none !important;
+}
+
 /* Utility */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }

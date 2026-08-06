@@ -2,7 +2,7 @@
 
 {% block navbar %}{% endblock %}
 {% block footer %}{% endblock %}
-{% block body_class %}{% endblock %}
+{% block body_class %}ess-page{% endblock %}
 {% block head_include %}
     <link type="text/css" rel="stylesheet" href="{{ '/assets/kreativ_ess/dist/css/kreativ_ess.bundle.css' | abs_url }}">
     <link rel="manifest" href="{{ '/assets/kreativ_ess/dist/manifest.json' | abs_url }}">
@@ -19,6 +19,24 @@
         window.socketio_port = {{ frappe.socketio_port or 9000 }};
         window.show_language_picker = {{ show_language_picker or 'false' }};
         window.ess_site_name = "{{ frappe.local.site }}";
+
+        // Hide Cloudflare environment marker on ESS page
+        (function() {
+            function hideCloudflareBanner() {
+                var markers = document.querySelectorAll('.gc-env-marker, [class*="gc-env-marker"]');
+                markers.forEach(function(el) { el.style.display = 'none'; });
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', hideCloudflareBanner);
+            } else {
+                hideCloudflareBanner();
+            }
+            // Also watch for dynamically injected elements
+            var observer = new MutationObserver(function() { hideCloudflareBanner(); });
+            observer.observe(document.body, { childList: true, subtree: true });
+            // Stop observing after 10 seconds
+            setTimeout(function() { observer.disconnect(); }, 10000);
+        })();
     </script>
     {{ include_script('frappe-web.bundle.js') }}
 {% endblock %}
