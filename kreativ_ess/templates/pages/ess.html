@@ -160,31 +160,46 @@
       <span class="bottom-nav-icon" aria-hidden="true">📍</span>
       <span>Attendance</span>
     </a>
-    <a class="bottom-nav-item" href="#" onclick="show_screen('leave'); return false;">
-      <span class="bottom-nav-icon" aria-hidden="true">📅</span>
-      <span>Leave</span>
-    </a>
-    <a class="bottom-nav-item" href="#" onclick="show_screen('expense'); return false;">
-      <span class="bottom-nav-icon" aria-hidden="true">💰</span>
-      <span>Expense</span>
-    </a>
     <a class="bottom-nav-item" href="#" onclick="show_screen('salary'); return false;">
       <span class="bottom-nav-icon" aria-hidden="true">📄</span>
       <span>Salary</span>
     </a>
-    <a class="bottom-nav-item" href="#" onclick="show_screen('directory'); return false;">
-      <span class="bottom-nav-icon" aria-hidden="true">👥</span>
-      <span>Directory</span>
-    </a>
-    <a class="bottom-nav-item" href="#" onclick="show_screen('tasks'); return false;">
-      <span class="bottom-nav-icon" aria-hidden="true">✅</span>
-      <span>Tasks</span>
+    <a class="bottom-nav-item" href="#" onclick="open_sidebar(); return false;" aria-label="More options">
+      <span class="bottom-nav-icon" aria-hidden="true">☰</span>
+      <span>More</span>
     </a>
     <a class="bottom-nav-item" href="#" onclick="do_logout(); return false;">
       <span class="bottom-nav-icon" aria-hidden="true">👤</span>
       <span>Logout</span>
     </a>
   </nav>
+
+  <!-- Sidebar / Drawer -->
+  <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true" onclick="close_sidebar()"></div>
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="More options">
+    <div class="sidebar-header">
+      <h2>More</h2>
+      <button class="btn btn-ghost btn-icon sidebar-close" onclick="close_sidebar()" aria-label="Close">✕</button>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="sidebar-item" href="#" onclick="show_screen('leave'); close_sidebar(); return false;">
+        <span class="sidebar-icon" aria-hidden="true">📅</span>
+        <span>Leave</span>
+      </a>
+      <a class="sidebar-item" href="#" onclick="show_screen('expense'); close_sidebar(); return false;">
+        <span class="sidebar-icon" aria-hidden="true">💰</span>
+        <span>Expense</span>
+      </a>
+      <a class="sidebar-item" href="#" onclick="show_screen('directory'); close_sidebar(); return false;">
+        <span class="sidebar-icon" aria-hidden="true">👥</span>
+        <span>Directory</span>
+      </a>
+      <a class="sidebar-item" href="#" onclick="show_screen('tasks'); close_sidebar(); return false;">
+        <span class="sidebar-icon" aria-hidden="true">✅</span>
+        <span>Tasks</span>
+      </a>
+    </nav>
+  </aside>
 
   <!-- Toast Container -->
   <div class="toast-container" id="toast-container" aria-live="polite" aria-label="Notifications"></div>

@@ -1,6 +1,6 @@
 {
   "name": "kreativ_ess",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Kreativ ESS — Employee Self Service PWA",
   "private": true,
   "scripts": {
