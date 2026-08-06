@@ -1,5 +1,7 @@
 # Build outputs
 /dist/
+/node_modules/
+/kreativ_ess/public/dist/
 *.pyc
 __pycache__/
 .env

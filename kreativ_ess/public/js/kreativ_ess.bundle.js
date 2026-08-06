@@ -1,695 +1,716 @@
-var KreativESS = (() => {
-  // public/js/kreativ_ess.bundle.js
-  var KreativESS = (() => {
-    var KreativESS2 = (() => {
-      var KreativESS22 = (() => {
-        var KreativESS222 = (() => {
-          var KreativESS2222 = (() => {
-            var KreativESS22222 = (() => {
-              var KreativESS222222 = (() => {
-                var KreativESS2222222 = (() => {
-                  var KreativESS22222222 = (() => {
-                    var KreativESS222222222 = (() => {
-                      var KreativESS2222222222 = (() => {
-                        var KreativESS22222222222 = (() => {
-                          var _t = (() => {
-                            var tt = (() => {
-                              var et = (() => {
-                                var st = (() => {
-                                  var at = (() => {
-                                    var nt = (() => {
-                                      var it = (() => {
-                                        var ot = (() => {
-                                          var lt = (() => {
-                                            var ct = (() => {
-                                              var dt = (() => {
-                                                var rt = (() => {
-                                                  var ut = (() => {
-                                                    var mt = (() => {
-                                                      var vt = (() => {
-                                                        var pt = (() => {
-                                                          var bt = (() => {
-                                                            var ht = (() => {
-                                                              var yt = (() => {
-                                                                var gt = (() => {
-                                                                  var wt = (() => {
-                                                                    let ft = (() => {
-                                                                      let N = window.location.origin + "/api/method/kreativ_attendance.attendance", m = null, y = null, g = null, f = null, A = "login";
-                                                                      async function l(t, s = "POST", e = {}, a = true) {
-                                                                        let n = `${N}.${t}`, i = { "Content-Type": "application/json" };
-                                                                        a && m && (i.Authorization = `token ${m}`);
-                                                                        let u = frappe.csrf_token;
-                                                                        u && u !== "None" && (i["X-Frappe-CSRF-Token"] = u);
-                                                                        let c = { method: s, headers: i, credentials: "include" };
-                                                                        s !== "GET" && (c.body = JSON.stringify(e));
-                                                                        let d = await (await fetch(n, c)).json();
-                                                                        if (d.message && d.message.exc_type) throw new Error(d.message.exc || "API Error");
-                                                                        return d.message || d;
-                                                                      }
-                                                                      function B() {
-                                                                        let t = localStorage.getItem("ess_token"), s = localStorage.getItem("ess_employee"), e = localStorage.getItem("ess_user");
-                                                                        return t && s ? (m = t, y = JSON.parse(s), g = e ? JSON.parse(e) : null, true) : false;
-                                                                      }
-                                                                      function O(t, s, e) {
-                                                                        m = t, y = s, g = e, localStorage.setItem("ess_token", t), localStorage.setItem("ess_employee", JSON.stringify(s)), e && localStorage.setItem("ess_user", JSON.stringify(e));
-                                                                      }
-                                                                      function H() {
-                                                                        m = null, y = null, g = null, localStorage.removeItem("ess_token"), localStorage.removeItem("ess_employee"), localStorage.removeItem("ess_user");
-                                                                      }
-                                                                      function v(t) {
-                                                                        document.querySelectorAll(".screen").forEach((a) => a.classList.remove("active"));
-                                                                        let s = document.getElementById(`screen-${t}`);
-                                                                        s && s.classList.add("active"), document.querySelectorAll(".bottom-nav-item").forEach((a) => {
-                                                                          a.classList.remove("active"), a.removeAttribute("aria-current");
-                                                                        });
-                                                                        let e = document.querySelector(`.bottom-nav-item[onclick*="${t}"]`);
-                                                                        switch (e && (e.classList.add("active"), e.setAttribute("aria-current", "page")), A = t, t) {
-                                                                          case "dashboard":
-                                                                            M();
-                                                                            break;
-                                                                          case "attendance":
-                                                                            _();
-                                                                            break;
-                                                                          case "leave":
-                                                                            q();
-                                                                            break;
-                                                                          case "expense":
-                                                                            R();
-                                                                            break;
-                                                                          case "salary":
-                                                                            K();
-                                                                            break;
-                                                                          case "tasks":
-                                                                            z();
-                                                                            break;
-                                                                          case "directory":
-                                                                            Q();
-                                                                            break;
-                                                                        }
-                                                                      }
-                                                                      async function h(t) {
-                                                                        t.preventDefault();
-                                                                        let s = document.getElementById("login-user").value.trim(), e = document.getElementById("login-pass").value;
-                                                                        if (!s || !e) {
-                                                                          o("Please enter credentials", "error");
-                                                                          return;
-                                                                        }
-                                                                        let a = t.target.querySelector('button[type="submit"]');
-                                                                        a.classList.add("btn-loading"), a.disabled = true;
-                                                                        try {
-                                                                          let n = await l("ess_api.login", "POST", { usr: s, pwd: e }, false);
-                                                                          if (n && n.session) O(n.session.sid, { name: n.employee }, { name: n.user }), document.getElementById("bottom-nav").style.display = "flex", v("dashboard"), o("Welcome back!", "success");
-                                                                          else throw new Error("Invalid response from server");
-                                                                        } catch (n) {
-                                                                          o(n.message || "Login failed", "error");
-                                                                        } finally {
-                                                                          a.classList.remove("btn-loading"), a.disabled = false;
-                                                                        }
-                                                                      }
-                                                                      async function k() {
-                                                                        try {
-                                                                          await l("ess_api.logout", "POST", {}, false);
-                                                                        } catch (t) {
-                                                                          console.error("Logout error:", t);
-                                                                        }
-                                                                        H(), document.getElementById("bottom-nav").style.display = "none", v("login"), o("Logged out", "info");
-                                                                      }
-                                                                      function o(t, s = "info", e = 4e3) {
-                                                                        let a = document.getElementById("toast-container"), n = document.createElement("div");
-                                                                        n.className = `toast toast-${s} animate-toast-in`, n.setAttribute("role", "alert");
-                                                                        let i = { success: "\u2705", error: "\u274C", warning: "\u26A0\uFE0F", info: "\u2139\uFE0F" };
-                                                                        n.innerHTML = `
-      <span class="toast-icon" aria-hidden="true">${i[s] || i.info}</span>
-      <span class="toast-message">${t}</span>
-      <button class="toast-close" aria-label="Dismiss">&times;</button>
-    `, n.querySelector(".toast-close").onclick = () => {
-                                                                          n.classList.add("toast-exiting"), setTimeout(() => n.remove(), 150);
-                                                                        }, a.appendChild(n), e && setTimeout(() => {
-                                                                          n.classList.add("toast-exiting"), setTimeout(() => n.remove(), 150);
-                                                                        }, e);
-                                                                      }
-                                                                      function w(t) {
-                                                                        document.getElementById("offline-banner").classList.toggle("hidden", !t);
-                                                                      }
-                                                                      async function M() {
-                                                                        try {
-                                                                          f = await l("ess_api.get_dashboard", "GET"), j();
-                                                                        } catch (t) {
-                                                                          console.error("Dashboard error:", t), o("Failed to load dashboard", "error");
-                                                                        }
-                                                                      }
-                                                                      function j() {
-                                                                        let t = document.getElementById("dashboard-content"), s = f || {};
-                                                                        t.innerHTML = `
-      <div class="stack-md">
-        <!-- Compact Header -->
-        <header class="dash-header">
-          <div class="dash-greeting">
-            <h1 class="text-xl font-semibold">${s.employee_name || "Welcome back"}</h1>
-            <p class="text-sm text-muted">${s.designation || ""}</p>
-          </div>
-          <div class="dash-avatar">
-            <img src="${s.image || "/assets/kreativ_ess/images/logo.png"}" alt="" class="avatar-img" onerror="this.src=''; this.parentElement.innerHTML='\u{1F464}'; this.parentElement.classList.add('avatar-fallback')">
-          </div>
-        </header>
+/* Kreativ ESS — Employee Self Service PWA
+ * ---------------------------------------------------------------------------
+ * Source file. Frappe's bundler compiles this to
+ * sites/assets/kreativ_ess/dist/js/kreativ_ess.bundle.<hash>.js and the page
+ * loads it via include_script().
+ *
+ * DO NOT copy the built output back over this file. Doing that repeatedly is
+ * what wrapped the previous version in 25 nested IIFEs and destroyed it.
+ * There is no separate build.js; `bench build` is the only build step.
+ * ---------------------------------------------------------------------------
+ */
 
-        <!-- Status Card -->
-        <div class="card status-card p-4">
-          <div class="status-row">
-            <div class="status-item" onclick="showScreen('attendance')">
-              <div class="status-icon bg-success-muted text-success">\u2705</div>
-              <div class="status-info">
-                <div class="status-value">${s.present || 0}</div>
-                <div class="status-label">Present</div>
-              </div>
-            </div>
-            <div class="status-divider"></div>
-            <div class="status-item" onclick="showScreen('attendance')">
-              <div class="status-icon bg-error-muted text-error">\u274C</div>
-              <div class="status-info">
-                <div class="status-value">${s.absent || 0}</div>
-                <div class="status-label">Absent</div>
-              </div>
-            </div>
-            <div class="status-divider"></div>
-            <div class="status-item" onclick="showScreen('attendance')">
-              <div class="status-icon bg-primary-muted text-primary-strong">\u{1F4C5}</div>
-              <div class="status-info">
-                <div class="status-value">${s.total_days || 0}</div>
-                <div class="status-label">Total Days</div>
-              </div>
-            </div>
-            <div class="status-divider"></div>
-            <div class="status-item" onclick="showScreen('attendance')">
-              <div class="status-icon bg-warning-muted text-warning">\u23F0</div>
-              <div class="status-info">
-                <div class="status-value">${s.late || 0}</div>
-                <div class="status-label">Late</div>
-              </div>
-            </div>
-          </div>
-        </div>
+const API = "/api/method/kreativ_ess.api";
 
-        <!-- Quick Actions - Horizontal Scroll -->
-        <div class="stack-sm">
-          <h3 class="text-lg font-semibold px-4">Quick Actions</h3>
-          <div class="action-scroll" role="list">
-            <button class="action-card" role="listitem" onclick="showScreen('attendance')">
-              <span class="action-icon bg-primary-muted text-primary-strong">\u{1F4CD}</span>
-              <span class="action-label">Check In/Out</span>
-            </button>
-            <button class="action-card" role="listitem" onclick="showScreen('leave')">
-              <span class="action-icon bg-success-muted text-success">\u{1F4C5}</span>
-              <span class="action-label">Apply Leave</span>
-            </button>
-            <button class="action-card" role="listitem" onclick="showScreen('expense')">
-              <span class="action-icon bg-warning-muted text-warning">\u{1F4B0}</span>
-              <span class="action-label">New Expense</span>
-            </button>
-            <button class="action-card" role="listitem" onclick="showScreen('salary')">
-              <span class="action-icon bg-info-muted text-info">\u{1F4B0}</span>
-              <span class="action-label">Salary Slips</span>
-            </button>
-            <button class="action-card" role="listitem" onclick="showScreen('tasks')">
-              <span class="action-icon bg-purple-muted text-purple">\u2705</span>
-              <span class="action-label">My Tasks</span>
-            </button>
-            <button class="action-card" role="listitem" onclick="showScreen('directory')">
-              <span class="action-icon bg-secondary-muted text-secondary">\u{1F465}</span>
-              <span class="action-label">Directory</span>
-            </button>
-          </div>
-        </div>
+const state = {
+	csrf: null,
+	employee: null,
+	screen: "login",
+	historyDate: null,
+	attendanceTab: "today",
+};
 
-        ${s.notice_board && s.notice_board.length ? `
-        <div class="card stack-sm p-4 mx-4">
-          <h3 class="text-lg font-semibold mb-3">Notice Board</h3>
-          ${s.notice_board.map((e) => `
-            <div class="list-item p-3" style="background: var(--kg-primary-muted);">
-              <div class="list-item-title">${e.subject || "Notice"}</div>
-              <div class="list-item-subtitle">${e.content || ""}</div>
-              <div class="list-item-meta">${e.published_on || ""}</div>
-            </div>
-          `).join("")}
-        </div>
-        ` : ""}
-      </div>
-    `;
-                                                                      }
-                                                                      let p = "checkin", r = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
-                                                                      async function _() {
-                                                                        try {
-                                                                          let t = await l("api_ui.get_attendance_details_dashboard", "POST", { date: r }), s = t && t.logs || [], e = { total_days: 0, present: 0, absent: 0, late: 0 }, a = s.length ? s[s.length - 1] : null, n = a && a.log_type === "IN";
-                                                                          e.present = n ? 1 : 0, e.absent = n ? 0 : 1;
-                                                                          let i = await l("ess_api.get_dashboard", "GET");
-                                                                          i && (e.total_days = i.total_days || 0, e.late = i.late || 0), P({ ...t, ...e, last_log: a });
-                                                                        } catch (t) {
-                                                                          console.error("Attendance error:", t), o("Failed to load attendance", "error");
-                                                                        }
-                                                                      }
-                                                                      function P(t) {
-                                                                        let s = document.getElementById("attendance-content"), e = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], a = /* @__PURE__ */ new Date(), n = t && t.logs || [], i = t.last_log, u = i ? i.log_type === "IN" : "not_checked_in", c = i ? i.log_type === "IN" ? "checked_in" : "checked_out" : "not_checked_in";
-                                                                        s.innerHTML = `
-      <div class="card p-4">
-        <div class="tabs" role="tablist">
-          <button class="tab ${p === "checkin" ? "active" : ""}" role="tab" onclick="switchAttendanceView('checkin')">\u{1F4CD} Check In/Out</button>
-          <button class="tab ${p === "history" ? "active" : ""}" role="tab" onclick="switchAttendanceView('history')">\u{1F4CB} History</button>
-        </div>
+// ---------------------------------------------------------------------------
+// Escaping
+//
+// Every value that reaches innerHTML goes through esc(). Employee names, leave
+// types, notice text, device ids and — most sharply — server error strings are
+// all attacker-influenceable, and the session cookie is httpOnly precisely so
+// that an XSS here cannot become a session takeover. Do not interpolate a raw
+// value into a template literal, however safe it looks.
+// ---------------------------------------------------------------------------
 
-        <div id="attendance-checkin" class="tab-panel ${p === "checkin" ? "active" : ""}">
-          <div class="stack-lg">
-            <h3 class="text-lg font-semibold">Check In / Out</h3>
-            <div class="stack-md" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-              <button class="btn btn-success btn-lg" onclick="doCheckin('IN')">
-                <span class="btn-icon">\u{1F7E2}</span> CHECK IN
-              </button>
-              <button class="btn btn-danger btn-lg" onclick="doCheckin('OUT')">
-                <span class="btn-icon">\u{1F534}</span> CHECK OUT
-              </button>
-            </div>
+function esc(value) {
+	if (value === null || value === undefined) return "";
+	return String(value)
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;")
+		.replace(/'/g, "&#39;");
+}
 
-          <div class="divider my-4"></div>
+// ---------------------------------------------------------------------------
+// Dates
+//
+// Never toISOString().split("T")[0]. That is UTC, so in IST (UTC+5:30) any
+// moment between 00:00 and 05:30 local returns YESTERDAY — which silently
+// shifts a night-shift worker's entire view by a day.
+// ---------------------------------------------------------------------------
 
-          <h3 class="text-lg font-semibold">This Month: ${e[a.getMonth()]} ${a.getFullYear()}</h3>
-          <div class="stats-grid mt-3">
-            <div class="stat-tile">
-              <div class="stat-icon bg-primary-muted text-primary-strong">\u{1F4C5}</div>
-              <div class="stat-value">${t.total_days || 0}</div>
-              <div class="stat-label">Total Days</div>
-            </div>
-            <div class="stat-tile">
-              <div class="stat-icon bg-success-muted text-success">\u2705</div>
-              <div class="stat-value">${t.present || 0}</div>
-              <div class="stat-label">Present</div>
-            </div>
-            <div class="stat-tile">
-              <div class="stat-icon bg-error-muted text-error">\u274C</div>
-              <div class="stat-value">${t.absent || 0}</div>
-              <div class="stat-label">Absent</div>
-            </div>
-            <div class="stat-tile">
-              <div class="stat-icon bg-warning-muted text-warning">\u23F0</div>
-              <div class="stat-value">${t.late || 0}</div>
-              <div class="stat-label">Late</div>
-            </div>
-          </div>
-          <div id="checkin-status" class="text-center text-muted mt-3 ${c === "checked_in" ? "text-success" : c === "checked_out" ? "text-muted" : "text-warning"}">
-            ${c === "checked_in" ? "<span class='font-medium'>\u2705 Checked In</span> at " + new Date(i.time).toLocaleTimeString() : c === "checked_out" ? "<span class='font-medium'>\u2705 Checked Out</span> at " + new Date(i.time).toLocaleTimeString() : "<span class='font-medium'>\u23F0 Not Checked In</span>"}
-          </div>
-        </div>
+function localDate(d) {
+	const dt = d ? new Date(d) : new Date();
+	const pad = (n) => String(n).padStart(2, "0");
+	return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+}
 
-        <div id="attendance-history" class="tab-panel ${p === "history" ? "active" : ""}">
-          <div class="card p-4">
-            <h3 class="text-lg font-semibold mb-3">Check-in History</h3>
-            <div class="stack-sm" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-              <label class="form-label" style="margin: 0;">Date:</label>
-              <input type="date" id="history-date" value="${r}" class="input" style="width: auto; flex: 1; max-width: 200px;" onchange="onHistoryDateChange()">
-              <button class="btn btn-secondary btn-sm" onclick="setHistoryToday()">Today</button>
-              <button class="btn btn-secondary btn-sm" onclick="shiftHistoryDate(-1)"><</button>
-              <button class="btn btn-secondary btn-sm" onclick="shiftHistoryDate(1)">></button>
-            </div>
-            <div id="checkin-history-table" class="mt-3" style="overflow-x: auto;">
-              <div class="text-center text-muted p-4">Loading...</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    `, p === "history" && b();
-                                                                      }
-                                                                      function x(t) {
-                                                                        p = t;
-                                                                        let s = document.querySelector('.tab[onclick*="checkin"]'), e = document.querySelector('.tab[onclick*="history"]'), a = document.getElementById("attendance-checkin"), n = document.getElementById("attendance-history");
-                                                                        s && s.classList.toggle("active", t === "checkin"), e && e.classList.toggle("active", t === "history"), a && a.classList.toggle("active", t === "checkin"), n && n.classList.toggle("active", t === "history"), t === "history" && b();
-                                                                      }
-                                                                      async function $(t) {
-                                                                        let s = document.getElementById("checkin-status");
-                                                                        s.textContent = `${t === "IN" ? "Checking in..." : "Checking out..."}`, s.className = "text-center text-muted";
-                                                                        try {
-                                                                          let e = await l("api_ui.ess_checkin", "POST", { log_type: t });
-                                                                          s.textContent = `${t === "IN" ? "\u2705 Checked In" : "\u2705 Checked Out"} at ${(/* @__PURE__ */ new Date()).toLocaleTimeString()}`, s.className = "text-center text-success font-medium", _();
-                                                                        } catch (e) {
-                                                                          s.textContent = `\u274C Failed: ${e.message}`, s.className = "text-center text-error";
-                                                                        }
-                                                                      }
-                                                                      function S() {
-                                                                        r = document.getElementById("history-date").value, b();
-                                                                      }
-                                                                      function E() {
-                                                                        r = (/* @__PURE__ */ new Date()).toISOString().split("T")[0], document.getElementById("history-date").value = r, b();
-                                                                      }
-                                                                      function T(t) {
-                                                                        let s = new Date(r);
-                                                                        s.setDate(s.getDate() + t), r = s.toISOString().split("T")[0], document.getElementById("history-date").value = r, b();
-                                                                      }
-                                                                      async function b() {
-                                                                        let t = document.getElementById("checkin-history-table");
-                                                                        t.innerHTML = '<div class="text-center text-muted p-4">Loading...</div>';
-                                                                        try {
-                                                                          let s = await l("api_ui.get_attendance_details_dashboard", "POST", { date: r });
-                                                                          G(s);
-                                                                        } catch (s) {
-                                                                          console.error("History error:", s), t.innerHTML = `<div class="text-center text-error p-4">Failed to load: ${s.message}</div>`;
-                                                                        }
-                                                                      }
-                                                                      function G(t) {
-                                                                        let s = document.getElementById("checkin-history-table"), e = t && t.logs || t || [];
-                                                                        if (!e.length) {
-                                                                          s.innerHTML = `<div class="text-center text-muted p-4">No check-ins for ${r}</div>`;
-                                                                          return;
-                                                                        }
-                                                                        s.innerHTML = `
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Type</th>
-            <th>Device</th>
-            <th>Location</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${e.map((a) => {
-                                                                          let n = a.time ? new Date(a.time).toLocaleTimeString() : "\u2014", i = a.log_type === "IN" ? '<span class="badge badge-success">IN</span>' : '<span class="badge badge-error">OUT</span>', u = a.device_id || "\u2014", c = a.latitude && a.longitude ? `<small>\u{1F4CD} ${parseFloat(a.latitude).toFixed(4)}, ${parseFloat(a.longitude).toFixed(4)}</small>` : "\u2014";
-                                                                          return `
-              <tr>
-                <td>${n}</td>
-                <td style="text-align: center;">${i}</td>
-                <td>${u}</td>
-                <td>${c}</td>
-              </tr>
-            `;
-                                                                        }).join("")}
-        </tbody>
-      </table>
-    `;
-                                                                      }
-                                                                      async function q() {
-                                                                        try {
-                                                                          let [t, s] = await Promise.all([l("ess_api.get_leave_balance_dashboard", "GET"), l("ess_api.get_leave_application_list", "GET")]);
-                                                                          J(t, s);
-                                                                        } catch (t) {
-                                                                          console.error("Leave error:", t), o("Failed to load leave", "error");
-                                                                        }
-                                                                      }
-                                                                      function J(t, s) {
-                                                                        let e = document.getElementById("leave-content");
-                                                                        e.innerHTML = `
-      <div class="card p-4">
-        <div class="flex justify-between items-center mb-4">
-          <h3 class="text-lg font-semibold">Leave Balance</h3>
-          <button class="btn btn-primary btn-sm" onclick="showApplyLeave()">+ Apply Leave</button>
-        </div>
+function shiftDate(iso, days) {
+	const dt = new Date(`${iso}T12:00:00`); // midday avoids DST edges entirely
+	dt.setDate(dt.getDate() + days);
+	return localDate(dt);
+}
 
-        ${t && t.length ? `
-        <div class="table-wrapper">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Leave Type</th>
-                <th class="text-center">Allocated</th>
-                <th class="text-center">Taken</th>
-                <th class="text-center">Remaining</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${t.map((a) => `
-                <tr>
-                  <td>${a.leave_type || a.name}</td>
-                  <td class="text-center">${a.total_allocated || 0}</td>
-                  <td class="text-center">${a.leaves_taken || 0}</td>
-                  <td class="text-center font-semibold text-success">${a.remaining || 0}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-        ` : '<div class="text-center text-muted p-4">No leave balance data</div>'}
-      </div>
+function money(n) {
+	return "\u20B9" + Number(n || 0).toLocaleString("en-IN", {
+		minimumFractionDigits: 2,
+		maximumFractionDigits: 2,
+	});
+}
 
-      <div class="card p-4 mt-4">
-        <h3 class="text-lg font-semibold mb-3">My Applications</h3>
-        ${s && s.length ? `
-        <div class="table-wrapper">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>From</th>
-                <th>To</th>
-                <th>Days</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${s.map((a) => `
-                <tr>
-                  <td>${a.leave_type}</td>
-                  <td>${a.from_date}</td>
-                  <td>${a.to_date}</td>
-                  <td>${a.total_leave_days || 0}</td>
-                  <td>
-                    <span class="badge badge-${a.status === "Approved" ? "success" : a.status === "Rejected" ? "error" : "warning"}">
-                      ${a.status}
-                    </span>
-                  </td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-        ` : '<div class="text-center text-muted p-4">No applications yet</div>'}
-      </div>
-    `;
-                                                                      }
-                                                                      function L() {
-                                                                        o("Leave application form - to be implemented", "info");
-                                                                      }
-                                                                      async function R() {
-                                                                        try {
-                                                                          let t = await l("ess_api.get_expense_list", "GET");
-                                                                          U(t);
-                                                                        } catch (t) {
-                                                                          console.error("Expense error:", t), o("Failed to load expenses", "error");
-                                                                        }
-                                                                      }
-                                                                      function U(t) {
-                                                                        let s = document.getElementById("expense-content");
-                                                                        s.innerHTML = `
-      <div class="card p-4">
-        <div class="flex justify-between items-center mb-4">
-          <h3 class="text-lg font-semibold">Expense Claims</h3>
-          <button class="btn btn-primary btn-sm" onclick="showApplyExpense()">+ New Expense</button>
-        </div>
+// ---------------------------------------------------------------------------
+// Transport
+// ---------------------------------------------------------------------------
 
-        ${t && t.length ? `
-        <div class="table-wrapper">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Amount</th>
-                <th>Status</th>
-                <th>Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${t.map((e) => `
-                <tr>
-                  <td>${e.expense_type || e.name}</td>
-                  <td>\u20B9${e.total_amount || e.sanctioned_amount || 0}</td>
-                  <td>
-                    <span class="badge badge-${e.status === "Approved" ? "success" : e.status === "Rejected" ? "error" : "warning"}">
-                      ${e.status}
-                    </span>
-                  </td>
-                  <td>${e.posting_date || ""}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-        ` : '<div class="text-center text-muted p-4">No expense claims yet</div>'}
-      </div>
-    `;
-                                                                      }
-                                                                      function I() {
-                                                                        o("Expense application form - to be implemented", "info");
-                                                                      }
-                                                                      async function K() {
-                                                                        try {
-                                                                          let t = await l("ess_api.get_salary_sllip", "GET");
-                                                                          V(t);
-                                                                        } catch (t) {
-                                                                          console.error("Salary error:", t), o("Failed to load salary slips", "error");
-                                                                        }
-                                                                      }
-                                                                      function V(t) {
-                                                                        let s = document.getElementById("salary-content");
-                                                                        s.innerHTML = `
-      <div class="card p-4">
-        <h3 class="text-lg font-semibold mb-3">Salary Slips</h3>
+async function call(path, { method = "GET", args = null } = {}) {
+	const opts = {
+		method,
+		credentials: "include", // the httpOnly sid cookie is the whole session
+		headers: { Accept: "application/json" },
+	};
 
-        ${t && t.length ? `
-        <div class="table-wrapper">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Month</th>
-                <th>Net Pay</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${t.map((e) => `
-                <tr>
-                  <td>${e.month || e.name}</td>
-                  <td>\u20B9${e.net_pay || e.total_deduction || 0}</td>
-                  <td>
-                    <button class="btn btn-ghost btn-sm" onclick="downloadSlip('${e.name}')">
-                      \u{1F4E5} Download
-                    </button>
-                  </td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-        ` : '<div class="text-center text-muted p-4">No salary slips available</div>'}
-      </div>
-    `;
-                                                                      }
-                                                                      function C(t) {
-                                                                        o(`Downloading salary slip ${t}...`, "info");
-                                                                      }
-                                                                      async function z() {
-                                                                        try {
-                                                                          let t = await l("ess_api.get_task_list", "GET");
-                                                                          X(t);
-                                                                        } catch (t) {
-                                                                          console.error("Tasks error:", t), o("Failed to load tasks", "error");
-                                                                        }
-                                                                      }
-                                                                      function X(t) {
-                                                                        let s = document.getElementById("tasks-content");
-                                                                        s.innerHTML = `
-      <div class="card p-4">
-        <h3 class="text-lg font-semibold mb-3">My Tasks</h3>
+	if (method !== "GET") {
+		opts.headers["Content-Type"] = "application/json";
+		if (state.csrf) opts.headers["X-Frappe-CSRF-Token"] = state.csrf;
+		opts.body = JSON.stringify(args || {});
+	}
 
-        ${t && t.length ? `
-        <div class="stack-md">
-          ${t.map((e) => `
-            <div class="list-item" style="padding: 16px;">
-              <div class="list-item-content">
-                <div class="list-item-title">${e.subject || e.name}</div>
-                <div class="list-item-subtitle">${e.description || ""}</div>
-                <div class="list-item-meta">Due: ${e.exp_end_date || "Not set"}</div>
-              </div>
-              <div class="list-item-actions">
-                <span class="badge badge-${e.status === "Completed" ? "success" : "warning"}">
-                  ${e.status}
-                </span>
-              </div>
-            </div>
-          `).join("")}
-        </div>
-        ` : '<div class="text-center text-muted p-4">No tasks assigned</div>'}
-      </div>
-    `;
-                                                                      }
-                                                                      async function Q() {
-                                                                        try {
-                                                                          let t = await l("api_ui.employee_directory");
-                                                                          W(t);
-                                                                        } catch (t) {
-                                                                          console.error("Directory error:", t), o("Failed to load directory", "error");
-                                                                        }
-                                                                      }
-                                                                      function W(t) {
-                                                                        let s = document.getElementById("directory-content");
-                                                                        s.innerHTML = `
-      <div class="card p-4">
-        <h3 class="text-lg font-semibold mb-3">Employee Directory</h3>
+	let url = `${API}.${path}`;
+	if (method === "GET" && args) {
+		const qs = new URLSearchParams(
+			Object.entries(args).filter(([, v]) => v !== null && v !== undefined)
+		);
+		if (qs.toString()) url += `?${qs}`;
+	}
 
-        ${t && t.length ? `
-        <div class="stack-md">
-          ${t.map((e) => `
-            <a href="tel:${e.cell_number || ""}" class="list-item" style="padding: 12px 16px; text-decoration: none; color: inherit;">
-              <div class="list-item-avatar">
-                <div class="avatar avatar-lg bg-primary-muted text-primary-strong">
-                  ${(e.employee_name || e.name || "?").charAt(0).toUpperCase()}
-                </div>
-              </div>
-              <div class="list-item-content">
-                <div class="list-item-title">${e.employee_name || e.name}</div>
-                <div class="list-item-subtitle">${e.designation || ""}</div>
-                <div class="list-item-meta">${e.department || ""} \u2022 ${e.cell_number || ""}</div>
-              </div>
-            </a>
-          `).join("")}
-        </div>
-        ` : '<div class="text-center text-muted p-4">No employees found</div>'}
-      </div>
-    `;
-                                                                      }
-                                                                      function open_sidebar() {
-                                                                        document.getElementById("sidebar-overlay").setAttribute("aria-hidden", "false");
-                                                                        document.getElementById("sidebar").classList.add("open");
-                                                                        document.body.style.overflow = "hidden";
-                                                                      }
-                                                                      function close_sidebar() {
-                                                                        document.getElementById("sidebar-overlay").setAttribute("aria-hidden", "true");
-                                                                        document.getElementById("sidebar").classList.remove("open");
-                                                                        document.body.style.overflow = "";
-                                                                      }
-                                                                      window.show_screen = v, window.showScreen = v, window.do_logout = k, window.doLogout = k, window.do_login = h, window.doLogin = h, window.switch_attendance_view = x, window.switchAttendanceView = x, window.do_checkin = $, window.doCheckin = $, window.on_history_date_change = S, window.onHistoryDateChange = S, window.set_history_today = E, window.setHistoryToday = E, window.shift_history_date = T, window.shiftHistoryDate = T, window.show_apply_leave = L, window.showApplyLeave = L, window.show_apply_expense = I, window.showApplyExpense = I, window.download_slip = C, window.downloadSlip = C, window.open_sidebar = open_sidebar, window.openSidebar = open_sidebar, window.close_sidebar = close_sidebar, window.closeSidebar = close_sidebar, document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", F) : F();
-                                                                      function F() {
-                                                                        document.querySelectorAll(".input-password-toggle").forEach((e) => {
-                                                                          e.addEventListener("click", function() {
-                                                                            let a = this.parentElement.querySelector("input"), n = a.type === "password" ? "text" : "password";
-                                                                            a.type = n, this.textContent = n === "password" ? "\u{1F441}" : "\u{1F648}";
-                                                                          });
-                                                                        });
-                                                                        let t = document.getElementById("login-form");
-                                                                        t && t.addEventListener("submit", h);
-                                                                        let s = document.getElementById("login-pass");
-                                                                        s && s.addEventListener("keypress", (e) => {
-                                                                          e.key === "Enter" && h(e);
-                                                                        }), window.addEventListener("online", () => w(false)), window.addEventListener("offline", () => w(true)), w(!navigator.onLine), document.body.classList.add("ess-page");
-                                                                        B() ? (document.getElementById("bottom-nav").style.display = "flex", v("dashboard")) : (document.getElementById("bottom-nav").style.display = "none", v("login"));
-                                                                      }
-                                                                    })();
-                                                                  })();
-                                                                })();
-                                                              })();
-                                                            })();
-                                                          })();
-                                                        })();
-                                                      })();
-                                                    })();
-                                                  })();
-                                                })();
-                                              })();
-                                            })();
-                                          })();
-                                        })();
-                                      })();
-                                    })();
-                                  })();
-                                })();
-                              })();
-                            })();
-                          })();
-                        })();
-                      })();
-                    })();
-                  })();
-                })();
-              })();
-            })();
-          })();
-        })();
-      })();
-    })();
-  })();
-})();
-//# sourceMappingURL=kreativ_ess.bundle.js.map
+	const res = await fetch(url, opts);
+
+	// res.ok FIRST. The previous client checked `data.message.exc_type`, which
+	// never matches: Frappe puts exc_type at the top level, a 404 has no such
+	// key at all, and an HTML error page makes .json() throw. Every failure was
+	// therefore returned as if it were data, and screens rendered blank.
+	if (!res.ok) {
+		if (res.status === 401 || res.status === 403) {
+			signedOut();
+			throw new Error("Your session ended. Sign in again.");
+		}
+		let detail = "";
+		try {
+			const body = await res.json();
+			detail = serverMessage(body);
+		} catch (e) {
+			detail = res.status === 404 ? "That feature is not available yet." : "";
+		}
+		throw new Error(detail || `Something went wrong (${res.status}).`);
+	}
+
+	const body = await res.json();
+	return body.message;
+}
+
+function serverMessage(body) {
+	// frappe.throw() text arrives in _server_messages as a JSON array of JSON
+	// strings. Unwrap it so the user reads "Period closed" rather than a stack
+	// trace or a raw blob.
+	try {
+		const msgs = JSON.parse(body._server_messages || "[]");
+		if (msgs.length) {
+			const first = JSON.parse(msgs[0]);
+			return stripTags(first.message || first);
+		}
+	} catch (e) {
+		/* fall through */
+	}
+	if (typeof body.exception === "string" && body.exception) {
+		return body.exception.split(":").slice(1).join(":").trim();
+	}
+	return "";
+}
+
+function stripTags(html) {
+	const d = document.createElement("div");
+	d.innerHTML = html;
+	return d.textContent || "";
+}
+
+// ---------------------------------------------------------------------------
+// Chrome: toasts, offline banner, screens
+// ---------------------------------------------------------------------------
+
+function toast(message, kind = "info", ms = 4500) {
+	const host = document.getElementById("toast-host");
+	if (!host) return;
+
+	const el = document.createElement("div");
+	el.className = `toast toast--${kind}`;
+	el.setAttribute("role", kind === "error" ? "alert" : "status");
+
+	const text = document.createElement("span");
+	text.className = "toast__text";
+	// textContent, not innerHTML: `message` is often a server string.
+	text.textContent = message;
+
+	const close = document.createElement("button");
+	close.className = "toast__close";
+	close.setAttribute("aria-label", "Dismiss");
+	close.textContent = "\u00D7";
+	close.addEventListener("click", () => el.remove());
+
+	el.append(text, close);
+	host.appendChild(el);
+	if (ms) setTimeout(() => el.remove(), ms);
+}
+
+function setOffline(isOffline) {
+	const el = document.getElementById("offline-banner");
+	if (el) el.hidden = !isOffline;
+}
+
+function showScreen(name) {
+	state.screen = name;
+
+	document.querySelectorAll(".screen").forEach((s) => {
+		s.classList.toggle("is-active", s.id === `screen-${name}`);
+	});
+	document.querySelectorAll("[data-screen]").forEach((b) => {
+		const on = b.dataset.screen === name;
+		b.classList.toggle("is-active", on);
+		if (on) b.setAttribute("aria-current", "page");
+		else b.removeAttribute("aria-current");
+	});
+
+	const nav = document.getElementById("bottom-nav");
+	if (nav) nav.hidden = name === "login";
+
+	const loaders = {
+		dashboard: loadDashboard,
+		attendance: loadAttendance,
+		leave: loadLeave,
+		salary: loadSalary,
+		directory: loadDirectory,
+	};
+	if (loaders[name]) loaders[name]();
+}
+
+function setBusy(id, label = "Loading\u2026") {
+	const el = document.getElementById(id);
+	if (el) el.innerHTML = `<p class="state state--busy">${esc(label)}</p>`;
+}
+
+function setFailed(id, err, retry) {
+	const el = document.getElementById(id);
+	if (!el) return;
+	el.innerHTML = `
+		<div class="state state--failed">
+			<p>${esc(err.message || "Could not load this.")}</p>
+			<button class="btn btn--quiet" data-retry="${esc(retry)}">Try again</button>
+		</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Session
+// ---------------------------------------------------------------------------
+
+function signedOut() {
+	state.employee = null;
+	showScreen("login");
+}
+
+async function handleLogin(event) {
+	event.preventDefault();
+	const usr = document.getElementById("login-user").value.trim();
+	const pwd = document.getElementById("login-pass").value;
+	const errEl = document.getElementById("login-error");
+	const btn = event.target.querySelector('button[type="submit"]');
+
+	errEl.textContent = "";
+	if (!usr || !pwd) {
+		errEl.textContent = "Enter your user ID and password.";
+		return;
+	}
+
+	btn.classList.add("is-busy");
+	btn.disabled = true;
+	try {
+		const data = await call("auth.login", { method: "POST", args: { usr, pwd } });
+		state.csrf = data.csrf_token; // session changed, so the old token is stale
+		state.employee = data;
+		document.getElementById("login-pass").value = "";
+		showScreen("dashboard");
+	} catch (err) {
+		errEl.textContent = err.message;
+	} finally {
+		btn.classList.remove("is-busy");
+		btn.disabled = false;
+	}
+}
+
+async function handleLogout() {
+	try {
+		await call("auth.logout", { method: "POST" });
+	} catch (err) {
+		// Server-side logout failing shouldn't strand the user on a screen they
+		// think is signed out.
+		console.warn("Logout call failed:", err);
+	}
+	signedOut();
+	toast("Signed out", "info");
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard
+// ---------------------------------------------------------------------------
+
+async function loadDashboard() {
+	setBusy("dashboard-body");
+	try {
+		const d = await call("dashboard.summary");
+		state.employee = Object.assign({}, state.employee, d.employee);
+		renderDashboard(d);
+	} catch (err) {
+		setFailed("dashboard-body", err, "dashboard");
+	}
+}
+
+function renderDashboard(d) {
+	const emp = d.employee || {};
+	const m = d.month || {};
+	const c = d.checkin || {};
+
+	const punchLine = c.last_log_type
+		? `${c.last_log_type === "IN" ? "Checked in" : "Checked out"} at ${esc(c.last_time_display)}`
+		: "No punches recorded yet";
+
+	document.getElementById("dashboard-body").innerHTML = `
+		<section class="hero">
+			<p class="hero__eyebrow">${esc(emp.designation || "Employee")}</p>
+			<h2 class="hero__name">${esc(emp.name || "")}</h2>
+			<p class="hero__status">${punchLine}</p>
+		</section>
+
+		<section class="panel">
+			<h3 class="panel__title">${esc(m.label || "This month")}</h3>
+			<dl class="figures">
+				<div class="figure"><dt>Days worked</dt><dd>${esc(m.days_worked || 0)}</dd></div>
+				<div class="figure"><dt>Hours</dt><dd>${esc(m.total_hours || "0:00")}</dd></div>
+				<div class="figure"><dt>Overtime</dt><dd>${esc(m.overtime_hours || "0:00")}</dd></div>
+			</dl>
+			${
+				m.anomalies
+					? `<p class="notice notice--warn">${esc(m.anomalies)} punch${
+							m.anomalies === 1 ? "" : "es"
+					  } need${m.anomalies === 1 ? "s" : ""} review by HR. These hours are not counted yet.</p>`
+					: ""
+			}
+		</section>
+
+		<nav class="tiles" aria-label="Sections">
+			<button class="tile" data-screen="attendance">Attendance</button>
+			<button class="tile" data-screen="salary">Salary slips</button>
+			<button class="tile" data-screen="leave">Leave</button>
+			<button class="tile" data-screen="directory">Directory</button>
+		</nav>
+
+		${
+			(d.notices || []).length
+				? `<section class="panel">
+					<h3 class="panel__title">Notices</h3>
+					${d.notices
+						.map(
+							(n) => `<article class="notice-item">
+								<h4>${esc(n.title)}</h4>
+								<p>${esc(n.message)}</p>
+								<time>${esc(n.date)}</time>
+							</article>`
+						)
+						.join("")}
+				</section>`
+				: ""
+		}`;
+}
+
+// ---------------------------------------------------------------------------
+// Attendance
+// ---------------------------------------------------------------------------
+
+async function loadAttendance() {
+	setBusy("attendance-body");
+	try {
+		const [status, month] = await Promise.all([
+			call("attendance.checkin_status"),
+			call("attendance.month_shifts"),
+		]);
+		renderAttendance(status, month);
+		if (state.attendanceTab === "history") loadHistory();
+	} catch (err) {
+		setFailed("attendance-body", err, "attendance");
+	}
+}
+
+function renderAttendance(status, month) {
+	if (!state.historyDate) state.historyDate = localDate();
+	const isHistory = state.attendanceTab === "history";
+	const next = status.next_action === "IN" ? "Check in" : "Check out";
+
+	document.getElementById("attendance-body").innerHTML = `
+		<div class="tabs" role="tablist">
+			<button class="tab" role="tab" data-tab="today"
+				aria-selected="${!isHistory}">Today</button>
+			<button class="tab" role="tab" data-tab="history"
+				aria-selected="${isHistory}">History</button>
+		</div>
+
+		<section class="tabpanel ${isHistory ? "" : "is-active"}" data-panel="today">
+			${
+				status.enabled
+					? `<button class="btn btn--punch btn--${status.next_action === "IN" ? "in" : "out"}"
+							data-action="punch">${esc(next)}</button>
+						<p id="punch-result" class="punch-result" role="status"></p>`
+					: `<p class="notice">App check-in is not enabled for you. Use the
+						biometric terminal at your site.</p>`
+			}
+			<dl class="figures figures--wide">
+				<div class="figure"><dt>Days worked</dt><dd>${esc(month.days_worked)}</dd></div>
+				<div class="figure"><dt>Hours</dt><dd>${esc(month.total_hours)}</dd></div>
+				<div class="figure"><dt>Overtime</dt><dd>${esc(month.overtime_hours)}</dd></div>
+			</dl>
+			<p class="figures__caption">${esc(month.label)}</p>
+		</section>
+
+		<section class="tabpanel ${isHistory ? "is-active" : ""}" data-panel="history">
+			<div class="daybar">
+				<button class="btn btn--quiet" data-day="-1" aria-label="Previous day">\u2039</button>
+				<input type="date" id="history-date" class="field" value="${esc(state.historyDate)}">
+				<button class="btn btn--quiet" data-day="1" aria-label="Next day">\u203A</button>
+			</div>
+			<div id="history-body"></div>
+		</section>`;
+}
+
+function switchTab(tab) {
+	state.attendanceTab = tab;
+	document.querySelectorAll("[data-tab]").forEach((b) =>
+		b.setAttribute("aria-selected", String(b.dataset.tab === tab))
+	);
+	document.querySelectorAll("[data-panel]").forEach((p) =>
+		p.classList.toggle("is-active", p.dataset.panel === tab)
+	);
+	if (tab === "history") loadHistory();
+}
+
+async function doPunch() {
+	const out = document.getElementById("punch-result");
+	const btn = document.querySelector('[data-action="punch"]');
+	out.textContent = "Recording\u2026";
+	btn.disabled = true;
+
+	try {
+		// Location is best-effort here but validated server-side. If the branch
+		// has a geofence configured and no location arrives, the server refuses
+		// — the client is not trusted to decide that.
+		const pos = await currentPosition();
+		const args = pos
+			? { latitude: pos.coords.latitude, longitude: pos.coords.longitude }
+			: {};
+		const r = await call("attendance.checkin", { method: "POST", args });
+		out.textContent = `${r.log_type === "IN" ? "Checked in" : "Checked out"} at ${r.time_display}`;
+		out.className = "punch-result punch-result--ok";
+		loadAttendance();
+	} catch (err) {
+		out.textContent = err.message;
+		out.className = "punch-result punch-result--failed";
+	} finally {
+		btn.disabled = false;
+	}
+}
+
+function currentPosition() {
+	// Requires a secure context. Over plain http:// on the LAN this never
+	// resolves with a position, so the server's geofence check is what actually
+	// protects the punch.
+	if (!navigator.geolocation) return Promise.resolve(null);
+	return new Promise((resolve) => {
+		navigator.geolocation.getCurrentPosition(
+			(pos) => resolve(pos),
+			() => resolve(null),
+			{ timeout: 8000, maximumAge: 60000, enableHighAccuracy: true }
+		);
+	});
+}
+
+async function loadHistory() {
+	setBusy("history-body");
+	try {
+		const d = await call("attendance.day_punches", {
+			args: { date: state.historyDate },
+		});
+		renderHistory(d);
+	} catch (err) {
+		setFailed("history-body", err, "history");
+	}
+}
+
+function renderHistory(d) {
+	const el = document.getElementById("history-body");
+	if (!el) return;
+
+	if (!d.punches.length) {
+		el.innerHTML = `<p class="state">No punches on ${esc(d.date)}.</p>`;
+		return;
+	}
+
+	el.innerHTML = `
+		<table class="table">
+			<thead><tr><th>Time</th><th>Type</th><th>Source</th></tr></thead>
+			<tbody>
+				${d.punches
+					.map(
+						(p) => `<tr>
+							<td class="table__time">${esc(p.time_display)}</td>
+							<td><span class="pill pill--${p.log_type === "IN" ? "in" : "out"}">${esc(p.log_type)}</span></td>
+							<td class="table__muted">${esc(p.source)}</td>
+						</tr>`
+					)
+					.join("")}
+			</tbody>
+		</table>`;
+}
+
+// ---------------------------------------------------------------------------
+// Leave
+// ---------------------------------------------------------------------------
+
+async function loadLeave() {
+	setBusy("leave-body");
+	try {
+		const [summary, apps] = await Promise.all([
+			call("dashboard.summary"),
+			call("dashboard.leave_applications"),
+		]);
+		renderLeave(summary.leave || [], apps || []);
+	} catch (err) {
+		setFailed("leave-body", err, "leave");
+	}
+}
+
+function renderLeave(balances, applications) {
+	document.getElementById("leave-body").innerHTML = `
+		<section class="panel">
+			<h3 class="panel__title">Balance</h3>
+			${
+				balances.length
+					? `<table class="table">
+						<thead><tr><th>Type</th><th>Allocated</th><th>Taken</th><th>Left</th></tr></thead>
+						<tbody>${balances
+							.map(
+								(b) => `<tr>
+									<td>${esc(b.leave_type)}</td>
+									<td>${esc(b.allocated)}</td>
+									<td>${esc(b.taken)}</td>
+									<td class="table__strong">${esc(b.remaining)}</td>
+								</tr>`
+							)
+							.join("")}</tbody>
+					</table>`
+					: `<p class="state">No leave allocated for this period.</p>`
+			}
+		</section>
+
+		<section class="panel">
+			<h3 class="panel__title">Your applications</h3>
+			${
+				applications.length
+					? applications
+							.map(
+								(a) => `<article class="row">
+									<div>
+										<h4>${esc(a.leave_type)}</h4>
+										<p class="row__meta">${esc(a.from_date)} \u2192 ${esc(a.to_date)} \u00B7 ${esc(a.days)} day${a.days === 1 ? "" : "s"}</p>
+									</div>
+									<span class="pill pill--${statusKind(a.status)}">${esc(a.status)}</span>
+								</article>`
+							)
+							.join("")
+					: `<p class="state">No leave applications yet.</p>`
+			}
+			<p class="footnote">Apply for leave through your supervisor or the ERPNext desk.
+				Applying from this app is not available yet.</p>
+		</section>`;
+}
+
+function statusKind(status) {
+	if (status === "Approved") return "ok";
+	if (status === "Rejected") return "bad";
+	return "wait";
+}
+
+// ---------------------------------------------------------------------------
+// Salary
+// ---------------------------------------------------------------------------
+
+async function loadSalary() {
+	setBusy("salary-body");
+	try {
+		renderSalary(await call("payroll.salary_slips"));
+	} catch (err) {
+		setFailed("salary-body", err, "salary");
+	}
+}
+
+function renderSalary(slips) {
+	const el = document.getElementById("salary-body");
+	if (!slips || !slips.length) {
+		el.innerHTML = `<p class="state">No salary slips yet.</p>`;
+		return;
+	}
+	el.innerHTML = slips
+		.map(
+			(s) => `<article class="row">
+				<div>
+					<h4>${esc(s.period)}</h4>
+					<p class="row__meta">${esc(s.payment_days)} of ${esc(s.total_working_days)} days paid</p>
+				</div>
+				<div class="row__right">
+					<span class="amount">${esc(money(s.net_pay))}</span>
+					<a class="btn btn--quiet btn--sm"
+						href="/api/method/kreativ_ess.api.payroll.download_salary_slip?name=${encodeURIComponent(s.name)}">
+						Download
+					</a>
+				</div>
+			</article>`
+		)
+		.join("");
+}
+
+// ---------------------------------------------------------------------------
+// Directory
+// ---------------------------------------------------------------------------
+
+async function loadDirectory() {
+	setBusy("directory-body");
+	try {
+		renderDirectory(await call("dashboard.directory"));
+	} catch (err) {
+		setFailed("directory-body", err, "directory");
+	}
+}
+
+function renderDirectory(people) {
+	const el = document.getElementById("directory-body");
+	if (!people || !people.length) {
+		el.innerHTML = `<p class="state">No colleagues found.</p>`;
+		return;
+	}
+	el.innerHTML = people
+		.map(
+			(p) => `<article class="row">
+				<div class="avatar" aria-hidden="true">${esc((p.name || "?").charAt(0).toUpperCase())}</div>
+				<div>
+					<h4>${esc(p.name)}</h4>
+					<p class="row__meta">${esc([p.designation, p.department].filter(Boolean).join(" \u00B7 "))}</p>
+				</div>
+			</article>`
+		)
+		.join("");
+}
+
+// ---------------------------------------------------------------------------
+// Wiring
+//
+// Event delegation, not inline onclick. Inline handlers required every function
+// to be hung on window, and the previous nav highlight selected elements by
+// substring-matching their onclick attribute — so [onclick*="checkin"] also
+// matched the doCheckin buttons.
+// ---------------------------------------------------------------------------
+
+function wire() {
+	document.getElementById("login-form").addEventListener("submit", handleLogin);
+
+	document.body.addEventListener("click", (e) => {
+		const t = e.target.closest("[data-screen], [data-tab], [data-action], [data-day], [data-retry]");
+		if (!t) return;
+
+		if (t.dataset.screen) return showScreen(t.dataset.screen);
+		if (t.dataset.tab) return switchTab(t.dataset.tab);
+		if (t.dataset.action === "punch") return doPunch();
+		if (t.dataset.action === "logout") return handleLogout();
+		if (t.dataset.action === "reveal-password") {
+			const input = document.getElementById("login-pass");
+			input.type = input.type === "password" ? "text" : "password";
+			t.setAttribute("aria-pressed", String(input.type === "text"));
+			return;
+		}
+		if (t.dataset.day) {
+			state.historyDate = shiftDate(state.historyDate, Number(t.dataset.day));
+			document.getElementById("history-date").value = state.historyDate;
+			return loadHistory();
+		}
+		if (t.dataset.retry) {
+			const retries = {
+				dashboard: loadDashboard,
+				attendance: loadAttendance,
+				history: loadHistory,
+				leave: loadLeave,
+				salary: loadSalary,
+				directory: loadDirectory,
+			};
+			return (retries[t.dataset.retry] || (() => {}))();
+		}
+	});
+
+	document.body.addEventListener("change", (e) => {
+		if (e.target.id === "history-date") {
+			state.historyDate = e.target.value;
+			loadHistory();
+		}
+	});
+
+	window.addEventListener("online", () => setOffline(false));
+	window.addEventListener("offline", () => setOffline(true));
+	setOffline(!navigator.onLine);
+}
+
+async function boot() {
+	wire();
+	state.csrf = window.ess_csrf_token || null;
+
+	// Validate the session instead of trusting stored state. The old client
+	// read localStorage and jumped straight to the dashboard, so an expired
+	// session produced a wall of empty panels with no way back to login.
+	try {
+		const me = await call("auth.whoami");
+		state.csrf = me.csrf_token;
+		state.employee = me;
+		showScreen("dashboard");
+	} catch (err) {
+		showScreen("login");
+	}
+
+	registerServiceWorker();
+}
+
+function registerServiceWorker() {
+	// HTTPS only. Over plain http:// the registration is rejected, and so is
+	// geolocation — both silently.
+	if (!("serviceWorker" in navigator)) return;
+	if (location.protocol !== "https:" && location.hostname !== "localhost") return;
+
+	navigator.serviceWorker
+		.register("/assets/kreativ_ess/sw.js", { scope: "/ess/" })
+		.catch((e) => console.warn("[ESS] service worker not registered:", e));
+}
+
+if (document.readyState === "loading") {
+	document.addEventListener("DOMContentLoaded", boot);
+} else {
+	boot();
+}

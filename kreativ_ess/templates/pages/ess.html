@@ -1,214 +1,125 @@
 {% extends "templates/base.html" %}
 
+{% block title %}Kreativ ESS{% endblock %}
 {% block navbar %}{% endblock %}
 {% block footer %}{% endblock %}
 {% block body_class %}ess-page{% endblock %}
+
 {% block head_include %}
-    <link type="text/css" rel="stylesheet" href="{{ '/assets/kreativ_ess/dist/css/kreativ_ess.bundle.css' | abs_url }}">
-    <link rel="manifest" href="{{ '/assets/kreativ_ess/dist/manifest.json' | abs_url }}">
-    <meta name="theme-color" content="#1a73e8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="theme-color" content="#0F2E3D">
+	<meta name="mobile-web-app-capable" content="yes">
+	<link rel="manifest" href="/assets/kreativ_ess/manifest.json">
+	{{ include_style('kreativ_ess.bundle.css') }}
 {% endblock %}
-{% block base_scripts %}
-    <script src="{{ '/assets/kreativ_ess/js/kreativ_ess.bundle.js' | abs_url }}"></script>
-    <script>
-        window.frappe = {};
-        window._version_number = "{{ build_version }}";
-        frappe.ready_events = [];
-        frappe.ready = function(fn) { frappe.ready_events.push(fn); };
-        window.dev_server = {{ dev_server }};
-        window.socketio_port = {{ frappe.socketio_port or 9000 }};
-        window.show_language_picker = {{ show_language_picker or 'false' }};
-        window.ess_site_name = "{{ frappe.local.site }}";
 
-        // Hide Cloudflare environment marker on ESS page
-        (function() {
-            function hideCloudflareBanner() {
-                var markers = document.querySelectorAll('.gc-env-marker, [class*="gc-env-marker"]');
-                markers.forEach(function(el) { el.style.display = 'none'; });
-            }
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', hideCloudflareBanner);
-            } else {
-                hideCloudflareBanner();
-            }
-            // Also watch for dynamically injected elements
-            var observer = new MutationObserver(function() { hideCloudflareBanner(); });
-            observer.observe(document.body, { childList: true, subtree: true });
-            // Stop observing after 10 seconds
-            setTimeout(function() { observer.disconnect(); }, 10000);
-        })();
-    </script>
-    {{ include_script('frappe-web.bundle.js') }}
+{% block script %}
+	<script>
+		// Resolved in ess.py, not in Jinja. The previous template read
+		// `frappe.socketio_port` and `frappe.local.site` off the sandboxed
+		// module — neither is exposed there, so they rendered empty and
+		// produced `window.socketio_port = ;`, a SyntaxError that killed the
+		// whole inline block.
+		window.ess_csrf_token = "{{ csrf_token }}";
+	</script>
+	{{ include_script('kreativ_ess.bundle.js') }}
 {% endblock %}
+
 {% block content %}
-<!-- Kreativ ESS PWA -->
-<div class="app-shell">
-
-  <!-- Login Screen -->
-  <div id="screen-login" class="screen active ess-login">
-    <div class="content">
-      <div class="stack-lg text-center">
-        <div class="avatar avatar-xl bg-primary-muted text-primary-strong mx-auto" style="width: 80px; height: 80px; font-size: 2rem;">KG</div>
-        <div class="stack-sm">
-          <h1 class="screen-title">Kreativ Gravures</h1>
-          <p class="text-muted">Employee Self Service</p>
-        </div>
-      </div>
-
-      <form id="login-form" class="stack-lg mt-6" novalidate>
-        <div class="form-field">
-          <label class="form-label" for="login-user">User ID</label>
-          <div class="input-wrapper">
-            <span class="input-prefix">👤</span>
-            <input type="text" id="login-user" class="input" placeholder="Enter your user ID" autocomplete="username" required>
-          </div>
-        </div>
-        <div class="form-field">
-          <label class="form-label" for="login-pass">Password</label>
-          <div class="input-wrapper">
-            <span class="input-prefix">🔒</span>
-            <input type="password" id="login-pass" class="input" placeholder="Enter password" autocomplete="current-password" required>
-            <button type="button" class="input-password-toggle" aria-label="Toggle password visibility">👁</button>
-          </div>
-        </div>
-
-        <div id="login-error" class="form-error" aria-live="polite"></div>
-
-        <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Dashboard Screen -->
-  <div id="screen-dashboard" class="screen">
-    <header class="header" role="banner">
-      <h1 class="header-title">Kreativ ESS</h1>
-      <div class="header-actions">
-        <button class="btn btn-ghost btn-icon" onclick="do_logout()" aria-label="Logout">⏏</button>
-      </div>
-    </header>
-    <div id="dashboard-content" class="content"></div>
-  </div>
-
-  <!-- Attendance Screen -->
-  <div id="screen-attendance" class="screen">
-    <header class="header" role="banner">
-      <button class="btn btn-ghost btn-icon" onclick="show_screen('dashboard')" aria-label="Back">←</button>
-      <h1 class="header-title">Attendance</h1>
-      <div></div>
-    </header>
-    <div id="attendance-content" class="content"></div>
-  </div>
-
-  <!-- Leave Screen -->
-  <div id="screen-leave" class="screen">
-    <header class="header" role="banner">
-      <button class="btn btn-ghost btn-icon" onclick="show_screen('dashboard')" aria-label="Back">←</button>
-      <h1 class="header-title">Leave</h1>
-      <div></div>
-    </header>
-    <div id="leave-content" class="content"></div>
-  </div>
-
-  <!-- Expense Screen -->
-  <div id="screen-expense" class="screen">
-    <header class="header" role="banner">
-      <button class="btn btn-ghost btn-icon" onclick="show_screen('dashboard')" aria-label="Back">←</button>
-      <h1 class="header-title">Expense</h1>
-      <div></div>
-    </header>
-    <div id="expense-content" class="content"></div>
-  </div>
-
-  <!-- Salary Screen -->
-  <div id="screen-salary" class="screen">
-    <header class="header" role="banner">
-      <button class="btn btn-ghost btn-icon" onclick="show_screen('dashboard')" aria-label="Back">←</button>
-      <h1 class="header-title">Salary Slip</h1>
-      <div></div>
-    </header>
-    <div id="salary-content" class="content"></div>
-  </div>
-
-  <!-- Tasks Screen -->
-  <div id="screen-tasks" class="screen">
-    <header class="header" role="banner">
-      <button class="btn btn-ghost btn-icon" onclick="show_screen('dashboard')" aria-label="Back">←</button>
-      <h1 class="header-title">Tasks</h1>
-      <div></div>
-    </header>
-    <div id="tasks-content" class="content"></div>
-  </div>
-
-  <!-- Directory Screen -->
-  <div id="screen-directory" class="screen">
-    <header class="header" role="banner">
-      <button class="btn btn-ghost btn-icon" onclick="show_screen('dashboard')" aria-label="Back">←</button>
-      <h1 class="header-title">Directory</h1>
-      <div></div>
-    </header>
-    <div id="directory-content" class="content"></div>
-  </div>
-
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav" id="bottom-nav" aria-label="Primary navigation">
-    <a class="bottom-nav-item active" href="#" onclick="show_screen('dashboard'); return false;" aria-current="page">
-      <span class="bottom-nav-icon" aria-hidden="true">🏠</span>
-      <span>Home</span>
-    </a>
-    <a class="bottom-nav-item" href="#" onclick="show_screen('attendance'); return false;">
-      <span class="bottom-nav-icon" aria-hidden="true">📍</span>
-      <span>Attendance</span>
-    </a>
-    <a class="bottom-nav-item" href="#" onclick="show_screen('salary'); return false;">
-      <span class="bottom-nav-icon" aria-hidden="true">📄</span>
-      <span>Salary</span>
-    </a>
-    <a class="bottom-nav-item" href="#" onclick="open_sidebar(); return false;" aria-label="More options">
-      <span class="bottom-nav-icon" aria-hidden="true">☰</span>
-      <span>More</span>
-    </a>
-    <a class="bottom-nav-item" href="#" onclick="do_logout(); return false;">
-      <span class="bottom-nav-icon" aria-hidden="true">👤</span>
-      <span>Logout</span>
-    </a>
-  </nav>
-
-  <!-- Sidebar / Drawer -->
-  <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true" onclick="close_sidebar()"></div>
-  <aside class="sidebar" id="sidebar" role="navigation" aria-label="More options">
-    <div class="sidebar-header">
-      <h2>More</h2>
-      <button class="btn btn-ghost btn-icon sidebar-close" onclick="close_sidebar()" aria-label="Close">✕</button>
-    </div>
-    <nav class="sidebar-nav">
-      <a class="sidebar-item" href="#" onclick="show_screen('leave'); close_sidebar(); return false;">
-        <span class="sidebar-icon" aria-hidden="true">📅</span>
-        <span>Leave</span>
-      </a>
-      <a class="sidebar-item" href="#" onclick="show_screen('expense'); close_sidebar(); return false;">
-        <span class="sidebar-icon" aria-hidden="true">💰</span>
-        <span>Expense</span>
-      </a>
-      <a class="sidebar-item" href="#" onclick="show_screen('directory'); close_sidebar(); return false;">
-        <span class="sidebar-icon" aria-hidden="true">👥</span>
-        <span>Directory</span>
-      </a>
-      <a class="sidebar-item" href="#" onclick="show_screen('tasks'); close_sidebar(); return false;">
-        <span class="sidebar-icon" aria-hidden="true">✅</span>
-        <span>Tasks</span>
-      </a>
-    </nav>
-  </aside>
-
-  <!-- Toast Container -->
-  <div class="toast-container" id="toast-container" aria-live="polite" aria-label="Notifications"></div>
-
-  <!-- Offline Banner -->
-  <div class="offline-banner hidden" id="offline-banner" aria-live="assertive">
-    📴 You're offline. Changes will sync when reconnected.
-  </div>
-
+<div id="offline-banner" class="offline" role="status" hidden>
+	You are offline. Punches cannot be recorded until you reconnect.
 </div>
 
+<main class="app">
+
+	<!-- Sign in -->
+	<section id="screen-login" class="screen is-active">
+		<div class="login">
+			<div class="mark" aria-hidden="true">KG</div>
+			<h1 class="login__title">Kreativ Gravures</h1>
+			<p class="login__sub">Employee Self Service</p>
+
+			<form id="login-form" class="login__form" novalidate>
+				<label class="label" for="login-user">User ID</label>
+				<input type="text" id="login-user" class="field" autocomplete="username"
+					autocapitalize="none" spellcheck="false" required>
+
+				<label class="label" for="login-pass">Password</label>
+				<div class="field-group">
+					<input type="password" id="login-pass" class="field"
+						autocomplete="current-password" required>
+					<button type="button" class="reveal" data-action="reveal-password"
+						aria-pressed="false" aria-label="Show password">Show</button>
+				</div>
+
+				<p id="login-error" class="form-error" aria-live="polite"></p>
+				<button type="submit" class="btn btn--primary btn--block">Sign in</button>
+			</form>
+		</div>
+	</section>
+
+	<!-- Dashboard -->
+	<section id="screen-dashboard" class="screen">
+		<header class="topbar">
+			<h1 class="topbar__title">Kreativ ESS</h1>
+			<button class="btn btn--quiet btn--sm" data-action="logout">Sign out</button>
+		</header>
+		<div id="dashboard-body" class="body"></div>
+	</section>
+
+	<!-- Attendance -->
+	<section id="screen-attendance" class="screen">
+		<header class="topbar">
+			<button class="btn btn--quiet btn--sm" data-screen="dashboard"
+				aria-label="Back to dashboard">Back</button>
+			<h1 class="topbar__title">Attendance</h1>
+			<span class="topbar__spacer"></span>
+		</header>
+		<div id="attendance-body" class="body"></div>
+	</section>
+
+	<!-- Leave -->
+	<section id="screen-leave" class="screen">
+		<header class="topbar">
+			<button class="btn btn--quiet btn--sm" data-screen="dashboard"
+				aria-label="Back to dashboard">Back</button>
+			<h1 class="topbar__title">Leave</h1>
+			<span class="topbar__spacer"></span>
+		</header>
+		<div id="leave-body" class="body"></div>
+	</section>
+
+	<!-- Salary -->
+	<section id="screen-salary" class="screen">
+		<header class="topbar">
+			<button class="btn btn--quiet btn--sm" data-screen="dashboard"
+				aria-label="Back to dashboard">Back</button>
+			<h1 class="topbar__title">Salary slips</h1>
+			<span class="topbar__spacer"></span>
+		</header>
+		<div id="salary-body" class="body"></div>
+	</section>
+
+	<!-- Directory -->
+	<section id="screen-directory" class="screen">
+		<header class="topbar">
+			<button class="btn btn--quiet btn--sm" data-screen="dashboard"
+				aria-label="Back to dashboard">Back</button>
+			<h1 class="topbar__title">Directory</h1>
+			<span class="topbar__spacer"></span>
+		</header>
+		<div id="directory-body" class="body"></div>
+	</section>
+
+</main>
+
+<nav id="bottom-nav" class="tabbar" aria-label="Main" hidden>
+	<button class="tabbar__item" data-screen="dashboard">Home</button>
+	<button class="tabbar__item" data-screen="attendance">Attendance</button>
+	<button class="tabbar__item" data-screen="salary">Salary</button>
+	<button class="tabbar__item" data-screen="leave">Leave</button>
+	<button class="tabbar__item" data-screen="directory">Directory</button>
+</nav>
+
+<div id="toast-host" class="toast-host" aria-live="polite"></div>
 {% endblock %}
