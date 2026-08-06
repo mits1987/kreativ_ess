@@ -12,6 +12,25 @@
 
 const API = "/api/method/kreativ_ess.api";
 
+// ---------------------------------------------------------------------------
+// Feature gate
+//
+// Only these screens are reachable. Everything else — Leave, Salary slips,
+// Directory — stays built and tested but hidden until check-in/out has been
+// through a full month including a night shift and a month boundary.
+//
+// TO RE-ENABLE: add the name back to this array. Nothing else changes.
+// The screens, their loaders, their endpoints and their markup are all still
+// here; wire() hides every control pointing at a screen not listed, and
+// showScreen() refuses to navigate to one, so a stale link cannot open a
+// half-tested screen.
+//
+// The server endpoints stay whitelisted on purpose. Hiding a button is a UI
+// decision, not a security boundary — every endpoint is scoped to the caller's
+// own Employee regardless of what the client shows.
+// ---------------------------------------------------------------------------
+const ENABLED_SCREENS = ["login", "dashboard", "attendance"];
+
 const state = {
 	csrf: null,
 	employee: null,
@@ -176,6 +195,11 @@ function setOffline(isOffline) {
 }
 
 function showScreen(name) {
+	if (!ENABLED_SCREENS.includes(name)) {
+		// Not an error the user should see — a disabled screen means we chose
+		// not to ship it yet, so fall back rather than showing a dead end.
+		name = state.employee ? "dashboard" : "login";
+	}
 	state.screen = name;
 
 	document.querySelectorAll(".screen").forEach((s) => {
@@ -314,10 +338,15 @@ function renderDashboard(d) {
 		</section>
 
 		<nav class="tiles" aria-label="Sections">
-			<button class="tile" data-screen="attendance">Attendance</button>
-			<button class="tile" data-screen="salary">Salary slips</button>
-			<button class="tile" data-screen="leave">Leave</button>
-			<button class="tile" data-screen="directory">Directory</button>
+			${[
+				["attendance", "Attendance"],
+				["salary", "Salary slips"],
+				["leave", "Leave"],
+				["directory", "Directory"],
+			]
+				.filter(([id]) => ENABLED_SCREENS.includes(id))
+				.map(([id, label]) => `<button class="tile" data-screen="${esc(id)}">${esc(label)}</button>`)
+				.join("")}
 		</nav>
 
 		${
@@ -336,6 +365,8 @@ function renderDashboard(d) {
 				</section>`
 				: ""
 		}`;
+
+	applyFeatureGate();
 }
 
 // ---------------------------------------------------------------------------
@@ -632,6 +663,14 @@ function renderDirectory(people) {
 // matched the doCheckin buttons.
 // ---------------------------------------------------------------------------
 
+function applyFeatureGate() {
+	// Hides the bottom-nav items for screens that aren't shipped yet. Runs once
+	// on boot, and again after any render that emits [data-screen] controls.
+	document.querySelectorAll("[data-screen]").forEach((el) => {
+		el.hidden = !ENABLED_SCREENS.includes(el.dataset.screen);
+	});
+}
+
 function wire() {
 	document.getElementById("login-form").addEventListener("submit", handleLogin);
 
@@ -673,6 +712,8 @@ function wire() {
 			loadHistory();
 		}
 	});
+
+	applyFeatureGate();
 
 	window.addEventListener("online", () => setOffline(false));
 	window.addEventListener("offline", () => setOffline(true));

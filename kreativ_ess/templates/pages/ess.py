@@ -23,7 +23,10 @@ def get_context(context):
     #
     # The bundle authenticates via the httpOnly `sid` cookie
     # (credentials: "include"), so every non-GET request needs a CSRF token
-    # or Frappe rejects it. Expose it here and have the client send it.
+    # or Frappe rejects it. Previously the client read `frappe.csrf_token`,
+    # but nothing ever set it — the inline script does `window.frappe = {}`,
+    # so the header was always empty and CSRF protection was effectively
+    # off. Expose it here and have the client send it.
     #
     # IMPORTANT: this token belongs to the session that requested the page.
     # After a successful login the session changes, so ess_api.login must

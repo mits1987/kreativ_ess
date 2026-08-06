@@ -103,8 +103,8 @@ body.ess-page [class*="gc-env-marker"] { display: none !important; }
 .topbar__title {
 	flex: 1;
 	margin: 0;
-	font-size: 1.0625rem;
-	font-weight: 600;
+	font-size: 1.1875rem;
+	font-weight: 650;
 	text-align: center;
 	letter-spacing: 0.01em;
 	color: #ffffff;
@@ -116,8 +116,8 @@ body.ess-page [class*="gc-env-marker"] { display: none !important; }
 /* --- Offline ------------------------------------------------------------ */
 
 .offline {
-	padding: 10px 16px;
-	font-size: 0.875rem;
+	padding: 12px 16px;
+	font-size: 1rem;
 	font-weight: 600;
 	color: #fff;
 	text-align: center;
@@ -289,8 +289,24 @@ body.ess-page [class*="gc-env-marker"] { display: none !important; }
 	color: rgba(255, 255, 255, 0.80);
 }
 
-.hero__name { margin: 4px 0 8px; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.01em; color: #ffffff; }
-.hero__status { margin: 0; color: rgba(255, 255, 255, 0.90); }
+.hero__name {
+	margin: 4px 0 10px;
+	/* Larger than the rest of the type scale on purpose. The employee's own
+	   name is the first thing they look for, and this is read at arm's length
+	   in daylight glare. */
+	font-size: 2rem;
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+	color: #ffffff;
+}
+
+.hero__status {
+	margin: 0;
+	font-size: 1.0625rem;
+	font-weight: 500;
+	color: rgba(255, 255, 255, 0.9);
+}
 
 .panel {
 	padding: 16px;

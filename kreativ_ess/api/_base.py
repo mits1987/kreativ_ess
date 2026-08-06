@@ -6,6 +6,12 @@ Every endpoint here returns a plain Python object. Frappe wraps it as
 `{"message": <your object>}` and that is the ONLY envelope the client has to
 understand.
 
+This is deliberately different from upstream `employee_self_service`, whose
+`gen_response()` puts the payload in `data` and a human string in `message`.
+Mixing the two conventions in one client is how you end up rendering
+"Salary slip details get successfully" as a table. Do not call gen_response
+from this package.
+
 ERRORS
 ------
 Raise. `frappe.throw()` / `frappe.PermissionError` produce a real HTTP status

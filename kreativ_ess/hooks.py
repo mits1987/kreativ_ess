@@ -5,6 +5,10 @@ app_description = "Employee Self Service PWA for Kreativ Gravures"
 app_email = "admin@kreativgravures.com"
 app_license = "MIT"
 
+# No app_version here. Frappe reads kreativ_ess/__init__.py __version__, and
+# declaring it twice guaranteed the drift we had: hooks said 0.0.2 while
+# __init__.py and setup.py said 0.0.1.
+
 # ---------------------------------------------------------------------------
 # Dependencies
 #

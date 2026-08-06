@@ -10,14 +10,21 @@ wrong pay.
 Five guards, in order:
 
   1. OPT-IN.  `ess_checkin_enabled` on Employee, default 0. Floor staff stay on
-     ZKTeco. A phone button anyone can press from anywhere is not an acceptable
-     substitute for a biometric terminal when hours drive pay.
+     ZKTeco. A phone button that anyone can press from anywhere is not an
+     acceptable substitute for a biometric terminal when hours drive pay.
   2. SERVER-SIDE GEOFENCE.  Upstream ESS enforces its geofence in the Flutter
-     app only. A geofence a client enforces is not a geofence.
-  3. SERVER TIME ONLY.  No `log_time` parameter exists.
+     app only — `create_employee_log` stores whatever `location` string it is
+     handed and never measures anything. A geofence a client enforces is not a
+     geofence. This one runs here.
+  3. SERVER TIME ONLY.  No `log_time` parameter exists. Upstream's
+     `create_employee_log` accepts one and trusts it, which makes back-dating a
+     punch into a closed month a one-line curl.
   4. PAYROLL LOCK.  Refuse any punch landing in a locked period.
   5. CROSS-SOURCE DEDUP.  A punch within DEDUP_WINDOW_MINUTES of an existing
-     one — from the app or the terminal — is rejected.
+     one — from the app or the terminal — is rejected. Without this, an employee
+     who taps the app and then the biometric produces IN, IN, which pairing.py
+     records as `unpaired_current_IN`, which blocks the quality gate, which
+     silently fails the 02:30 monthly close on the 1st.
 """
 
 from __future__ import annotations
@@ -31,8 +38,16 @@ from frappe.utils import get_datetime, getdate, now_datetime
 
 from kreativ_ess.api._base import current_employee, hhmm, local_date_str
 
+# Marks every punch this module creates. pairing.py and quality.py can key off
+# this to tell app punches from terminal punches; the dedup query below relies
+# on it too. Keep the prefix stable.
 ESS_DEVICE_PREFIX = "ESS"
+
+# A punch this close to an existing one is treated as the same event. Five
+# minutes is wide enough to absorb an employee tapping the app on the way to
+# the terminal, and narrow enough not to swallow a genuine short break.
 DEDUP_WINDOW_MINUTES = 5
+
 EARTH_RADIUS_M = 6371000.0
 
 
@@ -50,7 +65,13 @@ def _haversine_m(lat1, lon1, lat2, lon2) -> float:
 
 
 def _branch_fence(branch: str | None) -> tuple[float, float, float] | None:
-    """(lat, lon, radius_m) for a Branch, or None if not configured."""
+    """(lat, lon, radius_m) for a Branch, or None if not configured.
+
+    latitude / longitude / radius are Custom Fields that upstream ESS adds to
+    Branch. If they're blank the fence is off for that branch — deliberately,
+    so a half-configured site fails open rather than locking everyone out on
+    the morning you deploy.
+    """
     if not branch:
         return None
     row = frappe.db.get_value(
@@ -62,7 +83,12 @@ def _branch_fence(branch: str | None) -> tuple[float, float, float] | None:
 
 
 def _check_fence(emp: dict, latitude, longitude) -> tuple[str, float | None]:
-    """Return (location_string, distance_m). Throws if outside the fence."""
+    """Return (location_string, distance_m). Throws if outside the fence.
+
+    Stored as a single "lat,long" string to match the `location` Custom Field
+    upstream ESS defines — there are no separate latitude/longitude columns on
+    Employee Checkin, whatever the old client's history table assumed.
+    """
     fence = _branch_fence(emp.get("branch"))
 
     if latitude in (None, "") or longitude in (None, ""):
@@ -99,7 +125,12 @@ def _check_fence(emp: dict, latitude, longitude) -> tuple[str, float | None]:
 # ---------------------------------------------------------------------------
 
 def _next_log_type(employee: str) -> str:
-    """IN or OUT, from the employee's most recent punch."""
+    """IN or OUT, from the employee's most recent punch.
+
+    Deliberately not scoped to the calendar day: a night-shift worker's last
+    punch before a 06:00 check-out was yesterday's IN, and resetting to IN at
+    midnight would produce IN, IN.
+    """
     last = frappe.db.get_value(
         "Employee Checkin",
         {"employee": employee},
@@ -154,7 +185,13 @@ def _assert_no_recent_punch(employee: str, when) -> None:
 
 @frappe.whitelist(methods=["POST"])
 def checkin(latitude=None, longitude=None) -> dict:
-    """Record one punch for the logged-in employee. Server decides the time."""
+    """Record one punch for the logged-in employee. Server decides the time.
+
+    Note there is no `log_type` parameter either. Direction is derived from the
+    employee's own history, which removes a whole class of user error (tapping
+    CHECK IN twice) that pairing.py would otherwise have to absorb as an
+    anomaly.
+    """
     emp = current_employee(["name", "employee_name", "branch", "ess_checkin_enabled"])
 
     if not emp.get("ess_checkin_enabled"):
@@ -221,6 +258,12 @@ def checkin_status() -> dict:
 def day_punches(date: str = None) -> dict:
     """Raw punches for one calendar day, for the logged-in employee only.
 
+    Deliberately NOT `api_ui.daily_checkins`, which is the HR console endpoint:
+    it is `only_for(HR roles)`, it iterates every active employee, and it pairs
+    first-IN with last-OUT inside one calendar day — which for a night shift
+    pairs a 06:00 check-out against a 20:00 check-in and yields a negative
+    duration.
+
     Pairing is not attempted here at all. `KG Employee Attendance Shift` is the
     paired view and it already handles the month/night-boundary rules; this is
     just the punch tape.
@@ -262,7 +305,8 @@ def month_shifts(year: int = None, month: int = None) -> dict:
     """The employee's own paired shifts for a month, from the payroll source.
 
     Reads `KG Employee Attendance Shift` rather than recomputing from punches,
-    so what the employee sees is what payroll will use.
+    so what the employee sees is what payroll will use. If they disagree, the
+    employee is looking at a bug, not a second opinion.
     """
     emp = current_employee(["name"])
     today = getdate()
@@ -299,6 +343,9 @@ def month_shifts(year: int = None, month: int = None) -> dict:
         "year": year,
         "month": month,
         "label": start.strftime("%B %Y"),
+        # Days with at least one completed pair. NOT "is the last punch an IN",
+        # which the old client used — that marked every employee who finished
+        # their shift as absent.
         "days_worked": len(worked_days),
         "total_hours": hhmm(total_worked),
         "overtime_hours": hhmm(total_ot),

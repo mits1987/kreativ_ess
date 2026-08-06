@@ -7,7 +7,8 @@ built to end.
 See also `kreativ_ess/overrides.py`: upstream ESS ships a whitelisted
 `download_pdf(doctype, name, ...)` with no permission check at all, which lets
 any signed-in employee pull any colleague's slip by name. That endpoint is
-wrapped, not merely avoided.
+wrapped, not merely avoided — leaving it reachable while adding a safe one here
+would fix nothing.
 """
 
 from __future__ import annotations
@@ -38,6 +39,8 @@ def salary_slips(limit: int = 24) -> list[dict]:
         "posting_date": str(r.posting_date) if r.posting_date else None,
         "gross_pay": flt(r.gross_pay, 2),
         "total_deduction": flt(r.total_deduction, 2),
+        # No `net_pay or total_deduction` fallback. The old client had one, so a
+        # zero net slip displayed the deduction total as though it were pay.
         "net_pay": flt(r.net_pay, 2),
         "payment_days": flt(r.payment_days, 2),
         "total_working_days": flt(r.total_working_days, 2),
@@ -91,6 +94,11 @@ def download_salary_slip(name: str = None):
         or None
     )
 
+    # Synchronous render on the request path. Acceptable here because it is one
+    # slip on an explicit tap, unlike the submit hook where it is a whole payroll
+    # run — that one stays enqueued. If Chromium cold-start makes this feel slow,
+    # cache to a private File keyed on the slip name rather than moving it to a
+    # job; the employee is waiting on the result.
     pdf = frappe.get_print("Salary Slip", name, print_format=print_format, as_pdf=True)
 
     frappe.local.response.filename = f"{name.replace(' ', '-').replace('/', '-')}.pdf"

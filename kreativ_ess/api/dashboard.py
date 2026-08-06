@@ -1,7 +1,10 @@
 """Dashboard: one call, whole screen.
 
-Single endpoint that returns everything the dashboard, leave, and directory
-screens need. One call, one shape, no client-side merging.
+The previous client fetched `api_ui.get_attendance_details_dashboard` AND
+`ess_api.get_dashboard` on every attendance load and merged them client-side —
+two round trips, two sources of truth, and the merge is where daily and monthly
+figures got stirred together under a "This Month" heading. One endpoint, one
+shape.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ def summary() -> dict:
     return {
         "employee": {
             "id": emp["name"],
+            # The old dashboard greeted people with the company name. Use theirs.
             "name": emp.get("employee_name"),
             "designation": emp.get("designation"),
             "department": emp.get("department"),
@@ -60,6 +64,9 @@ def _notices(employee: str) -> list[dict]:
         return []
     return [{
         "title": r.title,
+        # Plain text only. This string lands in the DOM, and the client escapes
+        # it — but HR pasting rich text should degrade to readable text rather
+        # than showing raw tags.
         "message": frappe.utils.strip_html(r.message or "").strip(),
         "date": str(r.from_date),
     } for r in rows]
@@ -134,7 +141,8 @@ def directory(search: str = None, limit: int = 200) -> list[dict]:
 
     Personal mobile numbers are NOT included. `cell_number` is the same number
     the notification stack sends salary slips to; publishing it to every
-    colleague is a privacy decision, not a UI one.
+    colleague is a privacy decision, not a UI one. If HR wants a reachable
+    number here, add a dedicated work-contact field and surface that instead.
     """
     current_employee(["name"])
     filters = {"status": "Active"}
