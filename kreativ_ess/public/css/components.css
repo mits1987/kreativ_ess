@@ -207,7 +207,7 @@ select.input { padding-right: var(--space-10); appearance: none; cursor: pointer
 .bottom-nav {
   position: fixed; bottom: 0; left: 50%;
   z-index: var(--z-fixed);
-  display: flex; align-items: center; justify-content: space-around;
+  display: none; align-items: center; justify-content: space-around;
   width: 100%; max-width: var(--container-max);
   height: var(--bottom-nav-height); padding: var(--space-2) 0;
   padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));

@@ -2,7 +2,7 @@ app_name = "kreativ_ess"
 app_title = "Kreativ ESS"
 app_publisher = "Kreativ Gravures"
 app_description = "Employee Self Service for Kreativ Gravures"
-app_version = "0.0.1"
+app_version = "0.0.2"
 
 # Website route rules
 website_route_rules = [
