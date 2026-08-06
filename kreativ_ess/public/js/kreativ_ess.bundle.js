@@ -793,8 +793,177 @@ function renderList(id, items, opts) {
 		el.innerHTML = `<p class="state">${esc(opts.empty || "No data found.")}</p>`;
 		return;
 	}
-	el.innerHTML = items.map((r) => `<article class="row" data-detail="${esc(r.name)}"><div style="flex:1;min-width:0"><h4>${esc(typeof opts.title === "function" ? opts.title(r) : r.name)}</h4><p class="row__meta">${typeof opts.meta === "function" ? opts.meta(r) : ""}</p></div><div class="row__right"><span class="amount">${typeof opts.right === "function" ? opts.right(r) : ""}</span></div></article>`).join("");
+	
+	// Add floating action button for create if module supports it
+	let fabHtml = "";
+	if (opts.createEndpoint) {
+		fabHtml = `<button class="fab" data-action="create-${opts.module}" aria-label="Add new ${opts.moduleLabel}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>`;
+	}
+	
+	el.innerHTML = `
+		${fabHtml}
+		${items.map((r) => `<article class="row" data-detail="${esc(r.name)}"><div style="flex:1;min-width:0"><h4>${esc(typeof opts.title === "function" ? opts.title(r) : r.name)}</h4><p class="row__meta">${typeof opts.meta === "function" ? opts.meta(r) : ""}</p></div><div class="row__right"><span class="amount">${typeof opts.right === "function" ? opts.right(r) : ""}</span><button class="btn btn--icon btn--sm" data-action="edit-${opts.module}" data-name="${esc(r.name)}" aria-label="Edit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button></div></article>`).join("")}`;
+	
+	// Wire up FAB and edit buttons
+	if (opts.createEndpoint) {
+		const fab = el.querySelector(`[data-action="create-${opts.module}"]`);
+		if (fab) fab.addEventListener("click", () => openCreateModal(opts));
+	}
+	
+	el.querySelectorAll(`[data-action="edit-${opts.module}"]`).forEach(btn => {
+		btn.addEventListener("click", (e) => {
+			e.stopPropagation();
+			openEditModal(opts, btn.dataset.name);
+		});
+	});
 }
+
+// Modal management
+function openCreateModal(opts) {
+	const modalHtml = buildModal(opts, null);
+	document.body.insertAdjacentHTML("beforeend", modalHtml);
+	const modal = document.getElementById(`modal-${opts.module}`);
+	modal.classList.add("is-open");
+	modal.querySelector("form").addEventListener("submit", (e) => handleCreate(opts, e));
+}
+
+function openEditModal(opts, name) {
+	// Load existing data first
+	call(opts.detailEndpoint, { args: { name } }).then(data => {
+		const modalHtml = buildModal(opts, data);
+		document.body.insertAdjacentHTML("beforeend", modalHtml);
+		const modal = document.getElementById(`modal-${opts.module}`);
+		modal.classList.add("is-open");
+		modal.querySelector("form").addEventListener("submit", (e) => handleEdit(opts, e, name));
+	}).catch(err => toast(err.message, "error"));
+}
+
+function buildModal(opts, data) {
+	const isEdit = data !== null;
+	const fields = opts.formFields || [];
+	
+	const fieldsHtml = fields.map(field => {
+		const value = isEdit ? esc(data[field.name] || "") : "";
+		const required = field.required ? "required" : "";
+		
+		if (field.type === "select") {
+			const optionsHtml = field.options.map(opt => 
+				`<option value="${esc(opt.value)}" ${value === opt.value ? "selected" : ""}>${esc(opt.label)}</option>`
+			).join("");
+			return `<div class="form-field"><label class="label" for="${field.name}">${esc(field.label)}</label><select id="${field.name}" name="${field.name}" class="field" ${required}>${optionsHtml}</select></div>`;
+		}
+		
+		if (field.type === "textarea") {
+			return `<div class="form-field"><label class="label" for="${field.name}">${esc(field.label)}</label><textarea id="${field.name}" name="${field.name}" class="field" rows="${field.rows || 3}" ${required}>${value}</textarea></div>`;
+		}
+		
+		if (field.type === "date") {
+			return `<div class="form-field"><label class="label" for="${field.name}">${esc(field.label)}</label><input type="date" id="${field.name}" name="${field.name}" class="field" value="${value}" ${required}></div>`;
+		}
+		
+		if (field.type === "number") {
+			return `<div class="form-field"><label class="label" for="${field.name}">${esc(field.label)}</label><input type="number" id="${field.name}" name="${field.name}" class="field" value="${value}" ${field.step ? `step="${field.step}"` : ""} ${required}></div>`;
+		}
+		
+		// Default text input
+		return `<div class="form-field"><label class="label" for="${field.name}">${esc(field.label)}</label><input type="text" id="${field.name}" name="${field.name}" class="field" value="${value}" ${required}></div>`;
+	}).join("");
+	
+	return `
+		<div class="modal-overlay" id="modal-${opts.module}" data-module="${opts.module}">
+			<div class="modal">
+				<div class="modal-header">
+					<h3>${isEdit ? "Edit" : "Create"} ${opts.moduleLabel}</h3>
+					<button class="modal-close" data-action="close-modal" aria-label="Close">&times;</button>
+				</div>
+				<form class="modal-form" data-name="${isEdit ? esc(data.name) : ""}">
+					${fieldsHtml}
+					<div class="modal-actions">
+						<button type="button" class="btn btn--secondary" data-action="close-modal">Cancel</button>
+						<button type="submit" class="btn btn--primary">${isEdit ? "Update" : "Create"}</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	`;
+}
+
+async function handleCreate(opts, e) {
+	e.preventDefault();
+	const form = e.target;
+	const formData = new FormData(form);
+	const args = {};
+	
+	for (const [key, value] of formData.entries()) {
+		args[key] = value;
+	}
+	
+	const submitBtn = form.querySelector('button[type="submit"]');
+	submitBtn.classList.add("is-busy");
+	submitBtn.disabled = true;
+	
+	try {
+		const result = await call(opts.createEndpoint, { method: "POST", args });
+		closeModal(opts.module);
+		toast(`${opts.moduleLabel} created successfully`, "success");
+		// Refresh the list
+		const loadFn = window[`load${opts.module.charAt(0).toUpperCase() + opts.module.slice(1)}s`];
+		if (loadFn) loadFn();
+	} catch (err) {
+		toast(err.message, "error");
+	} finally {
+		submitBtn.classList.remove("is-busy");
+		submitBtn.disabled = false;
+	}
+}
+
+async function handleEdit(opts, e, name) {
+	e.preventDefault();
+	const form = e.target;
+	const formData = new FormData(form);
+	const args = { name };
+	
+	for (const [key, value] of formData.entries()) {
+		args[key] = value;
+	}
+	
+	const submitBtn = form.querySelector('button[type="submit"]');
+	submitBtn.classList.add("is-busy");
+	submitBtn.disabled = true;
+	
+	try {
+		const result = await call(opts.updateEndpoint, { method: "PUT", args });
+		closeModal(opts.module);
+		toast(`${opts.moduleLabel} updated successfully`, "success");
+		const loadFn = window[`load${opts.module.charAt(0).toUpperCase() + opts.module.slice(1)}s`];
+		if (loadFn) loadFn();
+	} catch (err) {
+		toast(err.message, "error");
+	} finally {
+		submitBtn.classList.remove("is-busy");
+		submitBtn.disabled = false;
+	}
+}
+
+function closeModal(module) {
+	const modal = document.getElementById(`modal-${module}`);
+	if (modal) {
+		modal.classList.remove("is-open");
+		setTimeout(() => modal.remove(), 200);
+	}
+}
+
+// Close modal on overlay click
+document.body.addEventListener("click", (e) => {
+	if (e.target.classList.contains("modal-overlay")) {
+		const module = e.target.dataset.module;
+		if (module) closeModal(module);
+	}
+	if (e.target.classList.contains("modal-close") || e.target.dataset.action === "close-modal") {
+		const modal = e.target.closest(".modal-overlay");
+		if (modal) closeModal(modal.dataset.module);
+	}
+});
 
 // ---------------------------------------------------------------------------
 // Wiring
