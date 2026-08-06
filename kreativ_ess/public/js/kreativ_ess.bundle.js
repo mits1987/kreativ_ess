@@ -98,7 +98,8 @@ async function call(path, { method = "GET", args = null } = {}) {
 	}
 	const res = await fetch(url, opts);
 	if (!res.ok) {
-		if (res.status === 401 || res.status === 403) {
+		const isLoginAttempt = path === "auth.login";
+		if (!isLoginAttempt && (res.status === 401 || res.status === 403)) {
 			signedOut();
 			throw new Error("Your session ended. Sign in again.");
 		}
@@ -123,6 +124,9 @@ function serverMessage(body) {
 			return stripTags(first.message || first);
 		}
 	} catch (e) { /* fall through */ }
+	if (typeof body.message === "string" && body.message) {
+		return stripTags(body.message);
+	}
 	if (typeof body.exception === "string" && body.exception) {
 		return body.exception.split(":").slice(1).join(":").trim();
 	}

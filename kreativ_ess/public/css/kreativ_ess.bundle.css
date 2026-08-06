@@ -259,9 +259,9 @@ body.ess-page [class*="gc-env-marker"] { display: none !important; }
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	justify-content: center;
+	justify-content: flex-start;
 	min-height: 100vh;
-	padding: 32px 24px;
+	padding: 18vh 24px 32px;
 	text-align: center;
 	background: var(--ink-050);
 }
