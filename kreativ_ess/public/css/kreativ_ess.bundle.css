@@ -284,11 +284,11 @@ img.login__logo {
 	width: 240px;
 	height: auto;
 	max-width: 80vw;
-	background: var(--ink-800);
-	border-radius: var(--r-md);
+	background: transparent;
+	border-radius: 0;
 	object-fit: contain;
-	padding: 14px 20px;
-	margin-bottom: 12px;
+	padding: 0;
+	margin-bottom: 4px;
 }
 
 .login__title {
@@ -300,7 +300,8 @@ img.login__logo {
 }
 
 .login__sub {
-	margin: 4px 0 32px;
+	margin: 0 0 32px;
+	font-size: 0.8125rem;
 	color: var(--muted);
 }
 
