@@ -1,419 +1,339 @@
-// Kreativ ESS — Progressive Web App
-// Calls existing employee_self_service API endpoints
-
-const API_BASE = window.location.origin + "/api/method/employee_self_service.mobile.v1";
-let AUTH_TOKEN = null;
-let EMPLOYEE_ID = null;
-let USER_ID = null;
-let DASHBOARD = null;
-
-// ============================================================================
-// API HELPERS
-// ============================================================================
-
-async function api_call(method, args = {}, allow_guest = false) {
-    const url = `${API_BASE}.${method}`;
-    const opts = {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "X-Frappe-CSRF-Token": frappe.csrf_token || "",
-        },
-    };
-    if (!allow_guest && AUTH_TOKEN) {
-        opts.headers["Authorization"] = `token ${AUTH_TOKEN}`;
-    }
-    opts.body = JSON.stringify(args);
-    const res = await fetch(url, opts);
-    const data = await res.json();
-    if (data.message && data.message.exc_type) {
-        throw new Error(data.message.exc || "API Error");
-    }
-    return data.message || data;
-}
-
-// ============================================================================
-// AUTH
-// ============================================================================
-
-async function do_login(username, password) {
-    const data = await api_call("login", { usr: username, pwd: password }, true);
-    AUTH_TOKEN = data.key_details;
-    EMPLOYEE_ID = data.employee_id;
-    USER_ID = data.user;
-    localStorage.setItem("ess_token", AUTH_TOKEN);
-    localStorage.setItem("ess_employee", EMPLOYEE_ID);
-    localStorage.setItem("ess_user", USER_ID);
-    return data;
-}
-
-function do_logout() {
-    AUTH_TOKEN = null;
-    EMPLOYEE_ID = null;
-    USER_ID = null;
-    localStorage.removeItem("ess_token");
-    localStorage.removeItem("ess_employee");
-    localStorage.removeItem("ess_user");
-    show_screen("login");
-}
-
-function check_session() {
-    const token = localStorage.getItem("ess_token");
-    const emp = localStorage.getItem("ess_employee");
-    const user = localStorage.getItem("ess_user");
-    if (token && emp) {
-        AUTH_TOKEN = token;
-        EMPLOYEE_ID = emp;
-        USER_ID = user;
-        return true;
-    }
-    return false;
-}
-
-// ============================================================================
-// SCREENS
-// ============================================================================
-
-function show_screen(name) {
-    document.querySelectorAll(".ess-screen").forEach(s => s.style.display = "none");
-    const screen = document.getElementById(`screen-${name}`);
-    if (screen) screen.style.display = "block";
-
-    if (name === "dashboard") load_dashboard();
-    if (name === "attendance") load_attendance();
-    if (name === "leave") load_leave();
-    if (name === "expense") load_expense();
-    if (name === "salary") load_salary();
-    if (name === "tasks") load_tasks();
-}
-
-// ============================================================================
-// DASHBOARD
-// ============================================================================
-
-async function load_dashboard() {
-    try {
-        DASHBOARD = await api_call("get_dashboard");
-        render_dashboard(DASHBOARD);
-    } catch (e) {
-        console.error("Dashboard error:", e);
-    }
-}
-
-function render_dashboard(d) {
-    const el = document.getElementById("dashboard-content");
-    el.innerHTML = `
-        <div class="ess-welcome">
-            <h2>Welcome, ${d.company || "Employee"}</h2>
-            <p>Last punch: ${d.last_log_type || "None"} ${d.last_log_time ? "at " + d.last_log_time : ""}</p>
+var KreativESS=(()=>{var _t=(()=>{var tt=(()=>{var et=(()=>{var st=(()=>{var at=(()=>{var nt=(()=>{var it=(()=>{var ot=(()=>{var lt=(()=>{var ct=(()=>{var dt=(()=>{var rt=(()=>{var ut=(()=>{var mt=(()=>{var vt=(()=>{var pt=(()=>{var bt=(()=>{var ht=(()=>{var yt=(()=>{var gt=(()=>{var wt=(()=>{let ft=(()=>{let D=window.location.origin+"/api/method/employee_self_service.mobile.ess",N=window.location.origin+"/api/method/kreativ_attendance.attendance",m=null,y=null,g=null,f=null,A="login";async function kt(t,s="POST",e={},a=!0){let n=`${D}.${t}`,i={"Content-Type":"application/json"};a&&m&&(i.Authorization=`token ${m}`);let u=frappe.csrf_token;u&&u!=="None"&&(i["X-Frappe-CSRF-Token"]=u);let c={method:s,headers:i,credentials:"include"};if(s!=="GET")c.body=JSON.stringify(e);else if(e&&Object.keys(e).length>0){let Y=new URLSearchParams(e);return fetch(`${n}?${Y}`,c).then(Z=>Z.json())}let d=await(await fetch(n,c)).json();if(d.message&&d.message.exc_type)throw new Error(d.message.exc||"API Error");return d.message||d}async function l(t,s="POST",e={},a=!0){let n=`${N}.${t}`,i={"Content-Type":"application/json"};a&&m&&(i.Authorization=`token ${m}`);let u=frappe.csrf_token;u&&u!=="None"&&(i["X-Frappe-CSRF-Token"]=u);let c={method:s,headers:i,credentials:"include"};s!=="GET"&&(c.body=JSON.stringify(e));let d=await(await fetch(n,c)).json();if(d.message&&d.message.exc_type)throw new Error(d.message.exc||"API Error");return d.message||d}function B(){let t=localStorage.getItem("ess_token"),s=localStorage.getItem("ess_employee"),e=localStorage.getItem("ess_user");return t&&s?(m=t,y=JSON.parse(s),g=e?JSON.parse(e):null,!0):!1}function O(t,s,e){m=t,y=s,g=e,localStorage.setItem("ess_token",t),localStorage.setItem("ess_employee",JSON.stringify(s)),e&&localStorage.setItem("ess_user",JSON.stringify(e))}function H(){m=null,y=null,g=null,localStorage.removeItem("ess_token"),localStorage.removeItem("ess_employee"),localStorage.removeItem("ess_user")}function v(t){document.querySelectorAll(".screen").forEach(a=>a.classList.remove("active"));let s=document.getElementById(`screen-${t}`);s&&s.classList.add("active"),document.querySelectorAll(".bottom-nav-item").forEach(a=>{a.classList.remove("active"),a.removeAttribute("aria-current")});let e=document.querySelector(`.bottom-nav-item[onclick*="${t}"]`);switch(e&&(e.classList.add("active"),e.setAttribute("aria-current","page")),A=t,t){case"dashboard":M();break;case"attendance":_();break;case"leave":q();break;case"expense":R();break;case"salary":K();break;case"tasks":z();break;case"directory":Q();break}}async function h(t){t.preventDefault();let s=document.getElementById("login-user").value.trim(),e=document.getElementById("login-pass").value;if(!s||!e){o("Please enter credentials","error");return}let a=t.target.querySelector('button[type="submit"]');a.classList.add("btn-loading"),a.disabled=!0;try{let n=await l("ess_api.login","POST",{usr:s,pwd:e},!1);if(n&&n.session)O(n.session.sid,{name:n.employee},{name:n.user}),document.getElementById("bottom-nav").style.display="flex",v("dashboard"),o("Welcome back!","success");else throw new Error("Invalid response from server")}catch(n){o(n.message||"Login failed","error")}finally{a.classList.remove("btn-loading"),a.disabled=!1}}async function k(){try{await l("ess_api.logout","POST",{},!1)}catch(t){console.error("Logout error:",t)}H(),document.getElementById("bottom-nav").style.display="none",v("login"),o("Logged out","info")}function o(t,s="info",e=4e3){let a=document.getElementById("toast-container"),n=document.createElement("div");n.className=`toast toast-${s} animate-toast-in`,n.setAttribute("role","alert");let i={success:"\u2705",error:"\u274C",warning:"\u26A0\uFE0F",info:"\u2139\uFE0F"};n.innerHTML=`
+      <span class="toast-icon" aria-hidden="true">${i[s]||i.info}</span>
+      <span class="toast-message">${t}</span>
+      <button class="toast-close" aria-label="Dismiss">&times;</button>
+    `,n.querySelector(".toast-close").onclick=()=>{n.classList.add("toast-exiting"),setTimeout(()=>n.remove(),150)},a.appendChild(n),e&&setTimeout(()=>{n.classList.add("toast-exiting"),setTimeout(()=>n.remove(),150)},e)}function w(t){document.getElementById("offline-banner").classList.toggle("hidden",!t)}async function M(){try{f=await l("ess_api.get_dashboard","GET"),j()}catch(t){console.error("Dashboard error:",t),o("Failed to load dashboard","error")}}function j(){let t=document.getElementById("dashboard-content"),s=f||{};t.innerHTML=`
+      <div class="stack-md">
+        <div class="card stack-sm p-4" style="background: var(--kg-primary-muted); border-color: var(--kg-primary);">
+          <div class="stack-xs">
+            <h2 class="text-2xl font-semibold" style="color: var(--kg-primary-strong);">${s.company_name||"Kreativ Gravures"}</h2>
+            <p class="text-muted">Employee Self Service Portal</p>
+          </div>
         </div>
-        <div class="ess-cards">
-            <div class="ess-card ess-card-green" onclick="show_screen('attendance')">
-                <div class="ess-card-icon">📍</div>
-                <div class="ess-card-title">Attendance</div>
-                <div class="ess-card-sub">Check In / Out</div>
-            </div>
-            <div class="ess-card ess-card-blue" onclick="show_screen('leave')">
-                <div class="ess-card-icon">📅</div>
-                <div class="ess-card-title">Leave</div>
-                <div class="ess-card-sub">Apply & Status</div>
-            </div>
-            <div class="ess-card ess-card-orange" onclick="show_screen('expense')">
-                <div class="ess-card-icon">💰</div>
-                <div class="ess-card-title">Expense</div>
-                <div class="ess-card-sub">Claims & Advances</div>
-            </div>
-            <div class="ess-card ess-card-purple" onclick="show_screen('salary')">
-                <div class="ess-card-icon">📄</div>
-                <div class="ess-card-title">Salary Slip</div>
-                <div class="ess-card-sub">View & Download</div>
-            </div>
-            <div class="ess-card ess-card-teal" onclick="show_screen('tasks')">
-                <div class="ess-card-icon">✅</div>
-                <div class="ess-card-title">Tasks</div>
-                <div class="ess-card-sub">My Tasks</div>
-            </div>
-            <div class="ess-card ess-card-red" onclick="show_screen('directory')">
-                <div class="ess-card-icon">👥</div>
-                <div class="ess-card-title">Directory</div>
-                <div class="ess-card-sub">Colleagues</div>
-            </div>
+
+        <div class="stats-grid">
+          <div class="stat-tile" onclick="showScreen('attendance')">
+            <div class="stat-icon bg-primary-muted text-primary-strong">\u{1F4CD}</div>
+            <div class="stat-value">${s.total_days||0}</div>
+            <div class="stat-label">Total Days</div>
+          </div>
+          <div class="stat-tile" onclick="showScreen('attendance')">
+            <div class="stat-icon bg-success-muted text-success">\u2705</div>
+            <div class="stat-value">${s.present||0}</div>
+            <div class="stat-label">Present</div>
+          </div>
+          <div class="stat-tile" onclick="showScreen('attendance')">
+            <div class="stat-icon bg-error-muted text-error">\u274C</div>
+            <div class="stat-value">${s.absent||0}</div>
+            <div class="stat-label">Absent</div>
+          </div>
+          <div class="stat-tile" onclick="showScreen('attendance')">
+            <div class="stat-icon bg-warning-muted text-warning">\u23F0</div>
+            <div class="stat-value">${s.late||0}</div>
+            <div class="stat-label">Late</div>
+          </div>
         </div>
-        ${d.notice_board && d.notice_board.length ? `
-        <div class="ess-section">
-            <h3>Notice Board</h3>
-            ${d.notice_board.map(n => `
-                <div class="ess-notice">
-                    <strong>${n.subject || "Notice"}</strong>
-                    <p>${n.content || ""}</p>
-                    <small>${n.published_on || ""}</small>
+
+        <div class="card stack-sm p-4">
+          <h3 class="text-lg font-semibold mb-3">Quick Actions</h3>
+          <div class="grid-2 gap-3">
+            <button class="btn btn-primary" onclick="showScreen('attendance')">
+              <span class="btn-icon">\u{1F4CD}</span> Check In / Out
+            </button>
+            <button class="btn btn-secondary" onclick="showScreen('leave')">
+              <span class="btn-icon">\u{1F4C5}</span> Apply Leave
+            </button>
+            <button class="btn btn-secondary" onclick="showScreen('expense')">
+              <span class="btn-icon">\u{1F4B0}</span> New Expense
+            </button>
+            <button class="btn btn-secondary" onclick="showScreen('tasks')">
+              <span class="btn-icon">\u2705</span> My Tasks
+            </button>
+            <button class="btn btn-secondary" onclick="showScreen('salary')">
+              <span class="btn-icon">\u{1F4B0}</span> Salary Slips
+            </button>
+            <button class="btn btn-secondary" onclick="showScreen('directory')">
+              <span class="btn-icon">\u{1F465}</span> Directory
+            </button>
+          </div>
+        </div>
+
+        ${s.notice_board&&s.notice_board.length?`
+        <div class="card stack-sm p-4">
+          <h3 class="text-lg font-semibold mb-3">Notice Board</h3>
+          ${s.notice_board.map(e=>`
+            <div class="list-item p-3" style="background: var(--kg-primary-muted);">
+              <div class="list-item-title">${e.subject||"Notice"}</div>
+              <div class="list-item-subtitle">${e.content||""}</div>
+              <div class="list-item-meta">${e.published_on||""}</div>
+            </div>
+          `).join("")}
+        </div>
+        `:""}
+      </div>
+    `}let p="checkin",r=new Date().toISOString().split("T")[0];async function _(){try{let t=await l("api_ui.ess_my_checkins","POST",{date:r}),s=t&&t.logs||[],e={total_days:0,present:0,absent:0,late:0},a=s.length?s[s.length-1]:null,n=a&&a.log_type==="IN";e.present=n?1:0,e.absent=n?0:1;let i=await l("ess_api.get_dashboard","GET");i&&(e.total_days=i.total_days||0,e.late=i.late||0),P({...t,...e,last_log:a})}catch(t){console.error("Attendance error:",t),o("Failed to load attendance","error")}}function P(t){let s=document.getElementById("attendance-content"),e=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],a=new Date,n=t&&t.logs||[],i=t.last_log,u=i?i.log_type==="IN":"not_checked_in",c=i?i.log_type==="IN"?"checked_in":"checked_out":"not_checked_in";s.innerHTML=`
+      <div class="card p-4">
+        <div class="tabs" role="tablist">
+          <button class="tab ${p==="checkin"?"active":""}" role="tab" onclick="switchAttendanceView('checkin')">\u{1F4CD} Check In/Out</button>
+          <button class="tab ${p==="history"?"active":""}" role="tab" onclick="switchAttendanceView('history')">\u{1F4CB} History</button>
+        </div>
+
+        <div id="attendance-checkin" class="tab-panel ${p==="checkin"?"active":""}">
+          <div class="stack-lg">
+            <h3 class="text-lg font-semibold">Check In / Out</h3>
+            <div class="stack-md" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <button class="btn btn-success btn-lg" onclick="doCheckin('IN')">
+                <span class="btn-icon">\u{1F7E2}</span> CHECK IN
+              </button>
+              <button class="btn btn-error btn-lg" onclick="doCheckin('OUT')">
+                <span class="btn-icon">\u{1F534}</span> CHECK OUT
+              </button>
+            </div>
+
+          <div class="divider my-4"></div>
+
+          <h3 class="text-lg font-semibold">This Month: ${e[a.getMonth()]} ${a.getFullYear()}</h3>
+          <div class="stats-grid mt-3">
+            <div class="stat-tile">
+              <div class="stat-icon bg-primary-muted text-primary-strong">\u{1F4C5}</div>
+              <div class="stat-value">${t.total_days||0}</div>
+              <div class="stat-label">Total Days</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-icon bg-success-muted text-success">\u2705</div>
+              <div class="stat-value">${t.present||0}</div>
+              <div class="stat-label">Present</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-icon bg-error-muted text-error">\u274C</div>
+              <div class="stat-value">${t.absent||0}</div>
+              <div class="stat-label">Absent</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-icon bg-warning-muted text-warning">\u23F0</div>
+              <div class="stat-value">${t.late||0}</div>
+              <div class="stat-label">Late</div>
+            </div>
+          </div>
+          <div id="checkin-status" class="text-center text-muted mt-3 ${c==="checked_in"?"text-success":c==="checked_out"?"text-muted":"text-warning"}">
+            ${c==="checked_in"?"<span class='font-medium'>\u2705 Checked In</span> at "+new Date(i.time).toLocaleTimeString():c==="checked_out"?"<span class='font-medium'>\u2705 Checked Out</span> at "+new Date(i.time).toLocaleTimeString():"<span class='font-medium'>\u23F0 Not Checked In</span>"}
+          </div>
+        </div>
+
+        <div id="attendance-history" class="tab-panel ${p==="history"?"active":""}">
+          <div class="card p-4">
+            <h3 class="text-lg font-semibold mb-3">Check-in History</h3>
+            <div class="stack-sm" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+              <label class="form-label" style="margin: 0;">Date:</label>
+              <input type="date" id="history-date" value="${r}" class="input" style="width: auto; flex: 1; max-width: 200px;" onchange="onHistoryDateChange()">
+              <button class="btn btn-secondary btn-sm" onclick="setHistoryToday()">Today</button>
+              <button class="btn btn-secondary btn-sm" onclick="shiftHistoryDate(-1)"><</button>
+              <button class="btn btn-secondary btn-sm" onclick="shiftHistoryDate(1)">></button>
+            </div>
+            <div id="checkin-history-table" class="mt-3" style="overflow-x: auto;">
+              <div class="text-center text-muted p-4">Loading...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,p==="history"&&b()}function x(t){p=t;let s=document.querySelector('.tab[onclick*="checkin"]'),e=document.querySelector('.tab[onclick*="history"]'),a=document.getElementById("attendance-checkin"),n=document.getElementById("attendance-history");s&&s.classList.toggle("active",t==="checkin"),e&&e.classList.toggle("active",t==="history"),a&&a.classList.toggle("active",t==="checkin"),n&&n.classList.toggle("active",t==="history"),t==="history"&&b()}async function $(t){let s=document.getElementById("checkin-status");s.textContent=`${t==="IN"?"Checking in...":"Checking out..."}`,s.className="text-center text-muted";try{let e=await l("api_ui.ess_checkin","POST",{log_type:t});s.textContent=`${t==="IN"?"\u2705 Checked In":"\u2705 Checked Out"} at ${new Date().toLocaleTimeString()}`,s.className="text-center text-success font-medium",_()}catch(e){s.textContent=`\u274C Failed: ${e.message}`,s.className="text-center text-error"}}function S(){r=document.getElementById("history-date").value,b()}function E(){r=new Date().toISOString().split("T")[0],document.getElementById("history-date").value=r,b()}function T(t){let s=new Date(r);s.setDate(s.getDate()+t),r=s.toISOString().split("T")[0],document.getElementById("history-date").value=r,b()}async function b(){let t=document.getElementById("checkin-history-table");t.innerHTML='<div class="text-center text-muted p-4">Loading...</div>';try{let s=await l("api_ui.ess_my_checkins","POST",{date:r});G(s)}catch(s){console.error("History error:",s),t.innerHTML=`<div class="text-center text-error p-4">Failed to load: ${s.message}</div>`}}function G(t){let s=document.getElementById("checkin-history-table"),e=t&&t.logs||t||[];if(!e.length){s.innerHTML=`<div class="text-center text-muted p-4">No check-ins for ${r}</div>`;return}s.innerHTML=`
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Type</th>
+            <th>Device</th>
+            <th>Location</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${e.map(a=>{let n=a.time?new Date(a.time).toLocaleTimeString():"\u2014",i=a.log_type==="IN"?'<span class="badge badge-success">IN</span>':'<span class="badge badge-error">OUT</span>',u=a.device_id||"\u2014",c=a.latitude&&a.longitude?`<small>\u{1F4CD} ${parseFloat(a.latitude).toFixed(4)}, ${parseFloat(a.longitude).toFixed(4)}</small>`:"\u2014";return`
+              <tr>
+                <td>${n}</td>
+                <td style="text-align: center;">${i}</td>
+                <td>${u}</td>
+                <td>${c}</td>
+              </tr>
+            `}).join("")}
+        </tbody>
+      </table>
+    `}async function q(){try{let[t,s]=await Promise.all([l("ess_api.get_leave_balance_dashboard","GET"),l("ess_api.get_leave_application_list","GET")]);J(t,s)}catch(t){console.error("Leave error:",t),o("Failed to load leave","error")}}function J(t,s){let e=document.getElementById("leave-content");e.innerHTML=`
+      <div class="card p-4">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-semibold">Leave Balance</h3>
+          <button class="btn btn-primary btn-sm" onclick="showApplyLeave()">+ Apply Leave</button>
+        </div>
+
+        ${t&&t.length?`
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Leave Type</th>
+                <th class="text-center">Allocated</th>
+                <th class="text-center">Taken</th>
+                <th class="text-center">Remaining</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${t.map(a=>`
+                <tr>
+                  <td>${a.leave_type||a.name}</td>
+                  <td class="text-center">${a.total_allocated||0}</td>
+                  <td class="text-center">${a.leaves_taken||0}</td>
+                  <td class="text-center font-semibold text-success">${a.remaining||0}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+        `:'<div class="text-center text-muted p-4">No leave balance data</div>'}
+      </div>
+
+      <div class="card p-4 mt-4">
+        <h3 class="text-lg font-semibold mb-3">My Applications</h3>
+        ${s&&s.length?`
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Days</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${s.map(a=>`
+                <tr>
+                  <td>${a.leave_type}</td>
+                  <td>${a.from_date}</td>
+                  <td>${a.to_date}</td>
+                  <td>${a.total_leave_days||0}</td>
+                  <td>
+                    <span class="badge badge-${a.status==="Approved"?"success":a.status==="Rejected"?"error":"warning"}">
+                      ${a.status}
+                    </span>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+        `:'<div class="text-center text-muted p-4">No applications yet</div>'}
+      </div>
+    `}function L(){o("Leave application form - to be implemented","info")}async function R(){try{let t=await l("ess_api.get_expense_list","GET");U(t)}catch(t){console.error("Expense error:",t),o("Failed to load expenses","error")}}function U(t){let s=document.getElementById("expense-content");s.innerHTML=`
+      <div class="card p-4">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-semibold">Expense Claims</h3>
+          <button class="btn btn-primary btn-sm" onclick="showApplyExpense()">+ New Expense</button>
+        </div>
+
+        ${t&&t.length?`
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${t.map(e=>`
+                <tr>
+                  <td>${e.expense_type||e.name}</td>
+                  <td>\u20B9${e.total_amount||e.sanctioned_amount||0}</td>
+                  <td>
+                    <span class="badge badge-${e.status==="Approved"?"success":e.status==="Rejected"?"error":"warning"}">
+                      ${e.status}
+                    </span>
+                  </td>
+                  <td>${e.posting_date||""}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+        `:'<div class="text-center text-muted p-4">No expense claims yet</div>'}
+      </div>
+    `}function I(){o("Expense application form - to be implemented","info")}async function K(){try{let t=await l("ess_api.get_salary_sllip","GET");V(t)}catch(t){console.error("Salary error:",t),o("Failed to load salary slips","error")}}function V(t){let s=document.getElementById("salary-content");s.innerHTML=`
+      <div class="card p-4">
+        <h3 class="text-lg font-semibold mb-3">Salary Slips</h3>
+
+        ${t&&t.length?`
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Net Pay</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${t.map(e=>`
+                <tr>
+                  <td>${e.month||e.name}</td>
+                  <td>\u20B9${e.net_pay||e.total_deduction||0}</td>
+                  <td>
+                    <button class="btn btn-ghost btn-sm" onclick="downloadSlip('${e.name}')">
+                      \u{1F4E5} Download
+                    </button>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+        `:'<div class="text-center text-muted p-4">No salary slips available</div>'}
+      </div>
+    `}function C(t){o(`Downloading salary slip ${t}...`,"info")}async function z(){try{let t=await l("ess_api.get_task_list","GET");X(t)}catch(t){console.error("Tasks error:",t),o("Failed to load tasks","error")}}function X(t){let s=document.getElementById("tasks-content");s.innerHTML=`
+      <div class="card p-4">
+        <h3 class="text-lg font-semibold mb-3">My Tasks</h3>
+
+        ${t&&t.length?`
+        <div class="stack-md">
+          ${t.map(e=>`
+            <div class="list-item" style="padding: 16px;">
+              <div class="list-item-content">
+                <div class="list-item-title">${e.subject||e.name}</div>
+                <div class="list-item-subtitle">${e.description||""}</div>
+                <div class="list-item-meta">Due: ${e.exp_end_date||"Not set"}</div>
+              </div>
+              <div class="list-item-actions">
+                <span class="badge badge-${e.status==="Completed"?"success":"warning"}">
+                  ${e.status}
+                </span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        `:'<div class="text-center text-muted p-4">No tasks assigned</div>'}
+      </div>
+    `}async function Q(){try{let t=await l("api_ui.employee_directory");W(t)}catch(t){console.error("Directory error:",t),o("Failed to load directory","error")}}function W(t){let s=document.getElementById("directory-content");s.innerHTML=`
+      <div class="card p-4">
+        <h3 class="text-lg font-semibold mb-3">Employee Directory</h3>
+
+        ${t&&t.length?`
+        <div class="stack-md">
+          ${t.map(e=>`
+            <a href="tel:${e.cell_number||""}" class="list-item" style="padding: 12px 16px; text-decoration: none; color: inherit;">
+              <div class="list-item-avatar">
+                <div class="avatar avatar-lg bg-primary-muted text-primary-strong">
+                  ${(e.employee_name||e.name||"?").charAt(0).toUpperCase()}
                 </div>
-            `).join("")}
+              </div>
+              <div class="list-item-content">
+                <div class="list-item-title">${e.employee_name||e.name}</div>
+                <div class="list-item-subtitle">${e.designation||""}</div>
+                <div class="list-item-meta">${e.department||""} \u2022 ${e.cell_number||""}</div>
+              </div>
+            </a>
+          `).join("")}
         </div>
-        ` : ""}
-    `;
-}
-
-// ============================================================================
-// ATTENDANCE
-// ============================================================================
-
-async function load_attendance() {
-    try {
-        const data = await api_call("get_attendance_details_dashboard");
-        render_attendance(data);
-    } catch (e) {
-        console.error("Attendance error:", e);
-    }
-}
-
-function render_attendance(data) {
-    const el = document.getElementById("attendance-content");
-    const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-    const now = new Date();
-
-    el.innerHTML = `
-        <div class="ess-section">
-            <h3>Check In / Out</h3>
-            <div class="ess-checkin-area">
-                <button class="ess-btn ess-btn-large ess-btn-green" onclick="do_checkin('IN')">
-                    🟢 CHECK IN
-                </button>
-                <button class="ess-btn ess-btn-large ess-btn-red" onclick="do_checkin('OUT')">
-                    🔴 CHECK OUT
-                </button>
-            </div>
-            <div id="checkin-status"></div>
-        </div>
-        <div class="ess-section">
-            <h3>This Month: ${monthNames[now.getMonth()]} ${now.getFullYear()}</h3>
-            <div class="ess-stats">
-                <div class="ess-stat"><span class="ess-stat-num">${data.total_days || 0}</span><span>Total Days</span></div>
-                <div class="ess-stat"><span class="ess-stat-num">${data.present || 0}</span><span>Present</span></div>
-                <div class="ess-stat"><span class="ess-stat-num">${data.absent || 0}</span><span>Absent</span></div>
-                <div class="ess-stat"><span class="ess-stat-num">${data.late || 0}</span><span>Late</span></div>
-            </div>
-        </div>
-    `;
-}
-
-async function do_checkin(log_type) {
-    const status_el = document.getElementById("checkin-status");
-    status_el.innerHTML = '<div class="ess-loading">Processing...</div>';
-
-    try {
-        // Get location if available
-        let location = null;
-        if (navigator.geolocation) {
-            try {
-                const pos = await new Promise((resolve, reject) => {
-                    navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
-                });
-                location = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
-            } catch (e) {
-                console.log("Location not available");
-            }
-        }
-
-        // Get image if camera available
-        let image = null;
-        // Skip image for now — will add camera capture later
-
-        const args = {
-            log_type: log_type,
-            time: new Date().toISOString().replace("T", " ").slice(0, 19),
-        };
-        if (location) {
-            args.latitude = location.latitude;
-            args.longitude = location.longitude;
-        }
-
-        const result = await api_call("create_employee_log", args);
-        status_el.innerHTML = `<div class="ess-success">✅ ${log_type} recorded at ${new Date().toLocaleTimeString()}</div>`;
-    } catch (e) {
-        status_el.innerHTML = `<div class="ess-error">❌ ${e.message}</div>`;
-    }
-}
-
-// ============================================================================
-// LEAVE
-// ============================================================================
-
-async function load_leave() {
-    try {
-        const [balance, applications] = await Promise.all([
-            api_call("get_leave_balance_dashboard"),
-            api_call("get_leave_application_list"),
-        ]);
-        render_leave(balance, applications);
-    } catch (e) {
-        console.error("Leave error:", e);
-    }
-}
-
-function render_leave(balance, applications) {
-    const el = document.getElementById("leave-content");
-    let balance_html = "";
-    if (balance && balance.length) {
-        balance_html = balance.map(b => `
-            <div class="ess-leave-balance">
-                <span>${b.leave_type || b.name}</span>
-                <span class="ess-badge ess-badge-green">${b.total_allocated || 0}</span>
-                <span class="ess-badge ess-badge-red">${b.leaves_taken || 0}</span>
-                <span class="ess-badge ess-badge-blue">${b.remaining || 0}</span>
-            </div>
-        `).join("");
-    }
-
-    let apps_html = "";
-    if (applications && applications.length) {
-        apps_html = applications.map(a => `
-            <div class="ess-leave-item">
-                <strong>${a.leave_type}</strong> — ${a.from_date} to ${a.to_date}
-                <span class="ess-badge ess-badge-${a.status === 'Approved' ? 'green' : a.status === 'Rejected' ? 'red' : 'orange'}">${a.status}</span>
-            </div>
-        `).join("");
-    }
-
-    el.innerHTML = `
-        <div class="ess-section">
-            <h3>Leave Balance</h3>
-            <div class="ess-leave-header">
-                <span>Type</span><span>Allocated</span><span>Taken</span><span>Remaining</span>
-            </div>
-            ${balance_html || "<p>No leave data</p>"}
-        </div>
-        <div class="ess-section">
-            <h3>My Applications</h3>
-            ${apps_html || "<p>No applications</p>"}
-            <button class="ess-btn ess-btn-blue" onclick="show_apply_leave()">+ Apply Leave</button>
-        </div>
-    `;
-}
-
-// ============================================================================
-// EXPENSE
-// ============================================================================
-
-async function load_expense() {
-    try {
-        const data = await api_call("get_expense_list");
-        render_expense(data);
-    } catch (e) {
-        console.error("Expense error:", e);
-    }
-}
-
-function render_expense(data) {
-    const el = document.getElementById("expense-content");
-    let html = "";
-    if (data && data.length) {
-        html = data.map(e => `
-            <div class="ess-expense-item">
-                <strong>${e.expense_type || e.name}</strong>
-                <span>${e.total_amount || e.sanctioned_amount || 0}</span>
-                <span class="ess-badge ess-badge-${e.status === 'Approved' ? 'green' : e.status === 'Rejected' ? 'red' : 'orange'}">${e.status}</span>
-                <small>${e.posting_date || ""}</small>
-            </div>
-        `).join("");
-    }
-
-    el.innerHTML = `
-        <div class="ess-section">
-            <h3>Expense Claims</h3>
-            ${html || "<p>No expenses</p>"}
-            <button class="ess-btn ess-btn-blue" onclick="show_apply_expense()">+ New Expense</button>
-        </div>
-    `;
-}
-
-// ============================================================================
-// SALARY SLIP
-// ============================================================================
-
-async function load_salary() {
-    try {
-        const data = await api_call("get_salary_sllip");
-        render_salary(data);
-    } catch (e) {
-        console.error("Salary error:", e);
-    }
-}
-
-function render_salary(data) {
-    const el = document.getElementById("salary-content");
-    let html = "";
-    if (data && data.length) {
-        html = data.map(s => `
-            <div class="ess-salary-item">
-                <strong>${s.month || s.name}</strong>
-                <span>₹${s.net_pay || s.total_deduction || 0}</span>
-                <button class="ess-btn ess-btn-sm" onclick="download_slip('${s.name}')">📥 Download</button>
-            </div>
-        `).join("");
-    }
-
-    el.innerHTML = `
-        <div class="ess-section">
-            <h3>Salary Slips</h3>
-            ${html || "<p>No salary slips</p>"}
-        </div>
-    `;
-}
-
-async function download_slip(ss_id) {
-    try {
-        const data = await api_call("download_salary_slip", { ss_id });
-        if (data && data.file_url) {
-            window.open(data.file_url, "_blank");
-        }
-    } catch (e) {
-        alert("Download failed: " + e.message);
-    }
-}
-
-// ============================================================================
-// TASKS
-// ============================================================================
-
-async function load_tasks() {
-    try {
-        const data = await api_call("get_task_list");
-        render_tasks(data);
-    } catch (e) {
-        console.error("Tasks error:", e);
-    }
-}
-
-function render_tasks(data) {
-    const el = document.getElementById("tasks-content");
-    let html = "";
-    if (data && data.length) {
-        html = data.map(t => `
-            <div class="ess-task-item">
-                <strong>${t.subject || t.name}</strong>
-                <span class="ess-badge ess-badge-${t.status === 'Completed' ? 'green' : 'orange'}">${t.status}</span>
-                <small>${t.exp_end_date || ""}</small>
-            </div>
-        `).join("");
-    }
-
-    el.innerHTML = `
-        <div class="ess-section">
-            <h3>My Tasks</h3>
-            ${html || "<p>No tasks</p>"}
-        </div>
-    `;
-}
-
-// ============================================================================
-// INIT
-// ============================================================================
-
-document.addEventListener("DOMContentLoaded", function() {
-    if (check_session()) {
-        show_screen("dashboard");
-    } else {
-        show_screen("login");
-    }
-});
+        `:'<div class="text-center text-muted p-4">No employees found</div>'}
+      </div>
+    `}window.show_screen=v,window.showScreen=v,window.do_logout=k,window.doLogout=k,window.do_login=h,window.doLogin=h,window.switch_attendance_view=x,window.switchAttendanceView=x,window.do_checkin=$,window.doCheckin=$,window.on_history_date_change=S,window.onHistoryDateChange=S,window.set_history_today=E,window.setHistoryToday=E,window.shift_history_date=T,window.shiftHistoryDate=T,window.show_apply_leave=L,window.showApplyLeave=L,window.show_apply_expense=I,window.showApplyExpense=I,window.download_slip=C,window.downloadSlip=C,document.readyState==="loading"?document.addEventListener("DOMContentLoaded",F):F();function F(){document.querySelectorAll(".input-password-toggle").forEach(e=>{e.addEventListener("click",function(){let a=this.parentElement.querySelector("input"),n=a.type==="password"?"text":"password";a.type=n,this.textContent=n==="password"?"\u{1F441}":"\u{1F648}"})});let t=document.getElementById("login-form");t&&t.addEventListener("submit",h);let s=document.getElementById("login-pass");s&&s.addEventListener("keypress",e=>{e.key==="Enter"&&h(e)}),window.addEventListener("online",()=>w(!1)),window.addEventListener("offline",()=>w(!0)),w(!navigator.onLine),B()?(document.getElementById("bottom-nav").style.display="flex",v("dashboard")):v("login")}})()})()})()})()})()})()})()})()})()})()})()})()})()})()})()})()})()})()})()})()})()})();})();

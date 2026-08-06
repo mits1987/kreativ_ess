@@ -1,0 +1,184 @@
+/* ==========================================================================
+   Kreativ ESS — Design Tokens (OKLCH)
+   Single source of truth for color, spacing, radius, shadow, motion
+   ========================================================================== */
+
+:root {
+  /* ---- Brand Color (anchor #1a73e8) ---- */
+  --kg-primary: oklch(58.% 0.22 258deg);
+  --kg-primary-strong: oklch(50% 0.25 258deg);
+  --kg-primary-muted: oklch(92% 0.04 258deg);
+  --kg-primary-on: oklch(100% 0 0deg);
+
+  /* ---- Semantic Colors ---- */
+  --kg-success: oklch(52% 0.18 145deg);
+  --kg-success-on: oklch(100% 0 0deg);
+  --kg-success-muted: oklch(90% 0.06 145deg);
+  --kg-warning: oklch(68% 0.20 70deg);
+  --kg-warning-on: oklch(15% 0 0deg);
+  --kg-warning-muted: oklch(96% 0.08 70deg);
+  --kg-error: oklch(55.% 0.22 25deg);
+  --kg-error-on: oklch(100% 0 0deg);
+  --kg-error-muted: oklch(94% 0.04 25deg);
+  --kg-info: var(--kg-primary);
+  --kg-info-on: var(--kg-primary-on);
+  --kg-info-muted: var(--kg-primary-muted);
+
+  /* ---- Surface / Background ---- */
+  --kg-bg: oklch(98% 0 0deg);
+  --kg-surface: oklch(100% 0 0deg);
+  --kg-surface-elevated: oklch(99% 0 0deg);
+  --kg-surface-hover: oklch(97% 0 0deg);
+  --kg-surface-active: oklch(95% 0 0deg);
+
+  /* ---- Text / Ink ---- */
+  --kg-ink: oklch(15% 0 0deg);
+  --kg-ink-muted: oklch(45% 0 0deg);
+  --kg-ink-subtle: oklch(60% 0 0deg);
+  --kg-ink-on-primary: var(--kg-primary-on);
+  --kg-ink-on-success: var(--kg-success-on);
+  --kg-ink-on-warning: var(--kg-warning-on);
+  --kg-ink-on-error: var(--kg-error-on);
+  --kg-ink-on-surface: var(--kg-ink);
+
+  /* ---- Border / Divider ---- */
+  --kg-border: oklch(87% 0 0deg);
+  --kg-border-strong: oklch(80% 0 0deg);
+  --kg-border-focus: var(--kg-primary);
+  --kg-border-error: var(--kg-error);
+
+  /* ---- Radius ---- */
+  --kg-radius-sm: 6px;
+  --kg-radius: 10px;
+  --kg-radius-lg: 16px;
+  --kg-radius-xl: 24px;
+  --kg-radius-full: 9999px;
+
+  /* ---- Shadow ---- */
+  --kg-shadow-sm: 0 1px 2px oklch(0% 0 0deg / 5%);
+  --kg-shadow: 0 1px 3px oklch(0% 0 0deg / 8%), 0 1px 2px oklch(0% 0 0deg / 6%);
+  --kg-shadow-md: 0 4px 12px oklch(0% 0 0deg / 8%), 0 2px 4px oklch(0% 0 0deg / 4%);
+  --kg-shadow-lg: 0 8px 24px oklch(0% 0 0deg / 10%), 0 4px 8px oklch(0% 0 0deg / 5%);
+  --kg-shadow-focus: 0 0 0 3px var(--kg-primary-muted);
+
+  /* ---- Spacing ---- */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* ---- Typography ---- */
+  --font-sans: -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif;
+  --font-mono: ui-monospace, sfmono-regular, 'SF Mono', menlo, consolas, monospace;
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.8125rem;  /* 13px */
+  --text-base: 0.9375rem; /* 15px */
+  --text-lg: 1.0625rem;  /* 17px */
+  --text-xl: 1.25rem;    /* 20px */
+  --text-2xl: 1.5rem;    /* 24px */
+  --text-3xl: 1.875rem;  /* 30px */
+  --text-4xl: 2.25rem;   /* 36px */
+  --leading-tight: 1.2;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+  --font-normal: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+
+  /* ---- Motion ---- */
+  --transition-fast: 100ms ease-out;
+  --transition: 180ms ease-out;
+  --transition-slow: 280ms ease-out;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* ---- Z-Index Scale ---- */
+  --z-base: 0;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-fixed: 300;
+  --z-modal-backdrop: 400;
+  --z-modal: 500;
+  --z-popover: 600;
+  --z-toast: 700;
+  --z-tooltip: 800;
+
+  /* ---- Touch Targets ---- */
+  --touch-target: 48px;
+  --touch-target-sm: 44px;
+
+  /* ---- Layout ---- */
+  --container-max: 480px;
+  --container-wide: 768px;
+  --header-height: 56px;
+  --bottom-nav-height: 64px;
+}
+
+/* ---- Dark Mode ---- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --kg-bg: oklch(10% 0 0deg);
+    --kg-surface: oklch(14.% 0 0deg);
+    --kg-surface-elevated: oklch(18% 0 0deg);
+    --kg-surface-hover: oklch(20% 0 0deg);
+    --kg-surface-active: oklch(24% 0 0deg);
+    --kg-ink: oklch(95% 0 0deg);
+    --kg-ink-muted: oklch(65% 0 0deg);
+    --kg-ink-subtle: oklch(50% 0 0deg);
+    --kg-border: oklch(26% 0 0deg);
+    --kg-border-strong: oklch(32% 0 0deg);
+    --kg-primary-muted: oklch(35% 0.15 258deg);
+    --kg-success-muted: oklch(25% 0.12 145deg);
+    --kg-warning-muted: oklch(30% 0.12 70deg);
+    --kg-error-muted: oklch(25% 0.10 25deg);
+    --kg-shadow-sm: 0 1px 2px oklch(0% 0 0deg / 20%);
+    --kg-shadow: 0 1px 3px oklch(0% 0 0deg / 30%), 0 1px 2px oklch(0% 0 0deg / 20%);
+    --kg-shadow-md: 0 4px 12px oklch(0% 0 0deg / 35%), 0 2px 4px oklch(0% 0 0deg / 15%);
+    --kg-shadow-lg: 0 8px 24px oklch(0% 0 0deg / 40%), 0 4px 8px oklch(0% 0 0deg / 20%);
+    --kg-shadow-focus: 0 0 0 3px var(--kg-primary-muted);
+  }
+}
+
+/* ---- Reduced Motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+    --transition: 0ms;
+    --transition-slow: 0ms;
+  }
+
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Focus Visible ---- */
+:focus:not(:focus-visible) { outline: none; }
+
+:focus-visible {
+  outline: 2px solid var(--kg-border-focus);
+  outline-offset: 2px;
+}
+
+/* ---- Selection ---- */
+::selection {
+  color: var(--kg-primary-strong);
+  background: var(--kg-primary-muted);
+}
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--kg-border-strong); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--kg-ink-muted); }

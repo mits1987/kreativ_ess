@@ -1,0 +1,20 @@
+{
+  "extends": ["stylelint-config-standard", "stylelint-config-recess-order"],
+  "rules": {
+    "color-hex-length": "short",
+    "color-no-invalid-hex": true,
+    "declaration-block-no-duplicate-custom-properties": true,
+    "custom-property-pattern": null,
+    "selector-pseudo-class-no-unknown": [true, {
+      "ignorePseudoClasses": ["global", "local", "deep", "focus-visible", "focus-within", "dir", "has", "where", "is", "not", "auto", "host", "host-context", "light", "dark", "placeholder-shown", "indeterminate", "read-only", "read-write", "user-invalid", "valid", "invalid", "required", "optional", "in-range", "out-of-range", "blank", "modal-open", "fullscreen", "picture-in-picture", "open", "closed", "seeking", "playing", "paused", "muted", "volume-locked", "controls", "loop", "autoplay", "default", "checked", "unchecked"]
+    }],
+    "media-feature-range-notation": "prefix",
+    "at-rule-no-unknown": [true, { "ignoreAtRules": ["import", "tailwind", "apply", "layer", "variants", "responsive", "screen", "media", "supports", "keyframes", "page", "font-face", "property", "container", "counter-style", "font-feature-values", "viewport", "charset", "namespace"] }],
+    "property-no-unknown": true,
+    "value-keyword-case": "lower",
+    "selector-type-no-unknown": [true, { "ignoreTypes": ["custom-elements", "custom", "shadow", "host", "slot"] }],
+    "no-descending-specificity": null,
+    "declaration-block-single-line-max-declarations": null
+  },
+  "ignoreFiles": ["public/dist/**/*.css", "public/css/kreativ_ess.bundle.css"]
+}

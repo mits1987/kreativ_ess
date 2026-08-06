@@ -4,19 +4,21 @@
     "description": "Employee Self Service — Kreativ Gravures",
     "start_url": "/ess",
     "display": "standalone",
-    "background_color": "#f5f5f5",
+    "background_color": "var(--kg-bg)",
     "theme_color": "#1a73e8",
     "orientation": "portrait",
     "icons": [
         {
-            "src": "/assets/kreativ_ess/img/icon-192.png",
-            "sizes": "192x192",
-            "type": "image/png"
+            "src": "images/Kreativ-Icon-150x150.png",
+            "sizes": "150x150",
+            "type": "image/png",
+            "purpose": "any maskable"
         },
         {
-            "src": "/assets/kreativ_ess/img/icon-512.png",
+            "src": "images/Kreativ-Logo21.png",
             "sizes": "512x512",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any maskable"
         }
     ]
 }

@@ -2,9 +2,11 @@
 const CACHE_NAME = "kreativ-ess-v1";
 const STATIC_ASSETS = [
     "/ess",
-    "/assets/kreativ_ess/css/kreativ_ess.css",
-    "/assets/kreativ_ess/js/kreativ_ess.js",
-    "/assets/kreativ_ess/manifest.json",
+    "/ess/css/kreativ_ess.bundle.css",
+    "/ess/js/kreativ_ess.bundle.js",
+    "/ess/manifest.json",
+    "/ess/images/Kreativ-Icon-150x150.png",
+    "/ess/images/Kreativ-Logo21.png",
 ];
 
 self.addEventListener("install", (event) => {

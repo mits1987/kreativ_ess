@@ -1,0 +1,24 @@
+{
+    "name": "Kreativ ESS",
+    "short_name": "Kreativ ESS",
+    "description": "Employee Self Service — Kreativ Gravures",
+    "start_url": "/ess",
+    "display": "standalone",
+    "background_color": "var(--kg-bg)",
+    "theme_color": "#1a73e8",
+    "orientation": "portrait",
+    "icons": [
+        {
+            "src": "images/Kreativ-Icon-150x150.png",
+            "sizes": "150x150",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "images/Kreativ-Logo21.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "kreativ_ess",
+  "version": "0.0.1",
+  "description": "Kreativ ESS — Employee Self Service PWA",
+  "private": true,
+  "scripts": {
+    "dev": "node build.js --watch",
+    "build": "node build.js",
+    "build:prod": "NODE_ENV=production node build.js",
+    "lint:css": "stylelint \"public/css/**/*.css\" --fix",
+    "lint:js": "eslint \"public/js/**/*.js\" --fix",
+    "lint": "npm run lint:css && npm run lint:js",
+    "check": "npm run lint && npm run build:prod",
+    "test:a11y": "node scripts/a11y-check.js",
+    "test:perf": "lighthouse-ci autorun",
+    "postinstall": "node -e \"console.log('Build: npm run build')\""
+  },
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 Firefox versions",
+    "last 2 Safari versions",
+    "last 2 Edge versions",
+    "iOS >= 15",
+    "Android >= 12",
+    "not dead"
+  ],
+  "devDependencies": {
+    "cssnano": "^7.0.4",
+    "esbuild": "^0.23.0",
+    "eslint": "^9.9.0",
+    "globals": "^15.9.0",
+    "postcss": "^8.4.41",
+    "postcss-cli": "^11.0.0",
+    "postcss-import": "^16.1.0",
+    "postcss-nested": "^6.2.0",
+    "postcss-preset-env": "^10.0.0",
+    "stylelint": "^16.9.0",
+    "stylelint-config-standard": "^36.0.0",
+    "stylelint-config-recess-order": "^5.0.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

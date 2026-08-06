@@ -4,161 +4,166 @@
 {% block footer %}{% endblock %}
 {% block body_class %}{% endblock %}
 {% block head_include %}
-    <link type="text/css" rel="stylesheet" href="{{ '/assets/kreativ_ess/css/kreativ_ess.bundle.css' | abs_url }}">
-    <link rel="manifest" href="{{ '/assets/kreativ_ess/manifest.json' | abs_url }}">
+    <link type="text/css" rel="stylesheet" href="{{ '/assets/kreativ_ess/dist/css/kreativ_ess.bundle.css' | abs_url }}">
+    <link rel="manifest" href="{{ '/assets/kreativ_ess/dist/manifest.json' | abs_url }}">
     <meta name="theme-color" content="#1a73e8">
 {% endblock %}
 {% block base_scripts %}
-    <script src="{{ '/assets/kreativ_ess/js/kreativ_ess.bundle.js' | abs_url }}"></script>
+    <script src="{{ '/assets/kreativ_ess/dist/js/kreativ_ess.bundle.js' | abs_url }}"></script>
     <script>
         window.frappe = {};
         window._version_number = "{{ build_version }}";
         frappe.ready_events = [];
         frappe.ready = function(fn) { frappe.ready_events.push(fn); };
         window.dev_server = {{ dev_server }};
-        window.socketio_port = {{ (frappe.socketio_port or 9000) }};
+        window.socketio_port = {{ frappe.socketio_port or 9000 }};
         window.show_language_picker = {{ show_language_picker or 'false' }};
+        window.ess_site_name = "{{ frappe.local.site }}";
     </script>
     {{ include_script('frappe-web.bundle.js') }}
 {% endblock %}
 {% block content %}
 <!-- Kreativ ESS PWA -->
+<div class="app-shell">
 
-<!-- Login Screen -->
-<div id="screen-login" class="ess-screen ess-login">
-    <svg class="ess-logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-        <rect width="120" height="120" rx="20" fill="#1a73e8"/>
-        <text x="60" y="50" text-anchor="middle" fill="white" font-size="28" font-weight="bold" font-family="sans-serif">KG</text>
-        <text x="60" y="80" text-anchor="middle" fill="white" font-size="12" font-family="sans-serif">ESS</text>
-    </svg>
-    <h2>Kreativ Gravures</h2>
-    <p>Employee Self Service</p>
-    <div class="ess-form-group">
-        <label>User ID</label>
-        <input type="text" id="login-user" class="ess-input" placeholder="Enter your user ID" autocomplete="username">
+  <!-- Login Screen -->
+  <div id="screen-login" class="screen active ess-login">
+    <div class="content">
+      <div class="stack-lg text-center">
+        <div class="avatar avatar-xl bg-primary-muted text-primary-strong mx-auto" style="width: 80px; height: 80px; font-size: 2rem;">KG</div>
+        <div class="stack-sm">
+          <h1 class="screen-title">Kreativ Gravures</h1>
+          <p class="text-muted">Employee Self Service</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="stack-lg mt-6" novalidate>
+        <div class="form-field">
+          <label class="form-label" for="login-user">User ID</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">👤</span>
+            <input type="text" id="login-user" class="input" placeholder="Enter your user ID" autocomplete="username" required>
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="login-pass">Password</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">🔒</span>
+            <input type="password" id="login-pass" class="input" placeholder="Enter password" autocomplete="current-password" required>
+            <button type="button" class="input-password-toggle" aria-label="Toggle password visibility">👁</button>
+          </div>
+        </div>
+
+        <div id="login-error" class="form-error" aria-live="polite"></div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In</button>
+      </form>
     </div>
-    <div class="ess-form-group">
-        <label>Password</label>
-        <input type="password" id="login-pass" class="ess-input" placeholder="Enter password" autocomplete="current-password">
-    </div>
-    <button class="ess-btn ess-btn-primary" onclick="handle_login()">Sign In</button>
-    <div id="login-error" style="margin-top:12px"></div>
+  </div>
+
+  <!-- Dashboard Screen -->
+  <div id="screen-dashboard" class="screen">
+    <header class="header" role="banner">
+      <h1 class="header-title">Kreativ ESS</h1>
+      <div class="header-actions">
+        <button class="btn btn-ghost btn-icon" onclick="do_logout()" aria-label="Logout">⏏</button>
+      </div>
+    </header>
+    <div id="dashboard-content" class="content"></div>
+  </div>
+
+  <!-- Attendance Screen -->
+  <div id="screen-attendance" class="screen">
+    <header class="header" role="banner">
+      <button class="btn btn-ghost btn-icon" onclick="show_screen('dashboard')" aria-label="Back">←</button>
+      <h1 class="header-title">Attendance</h1>
+      <div></div>
+    </header>
+    <div id="attendance-content" class="content"></div>
+  </div>
+
+  <!-- Leave Screen -->
+  <div id="screen-leave" class="screen">
+    <header class="header" role="banner">
+      <button class="btn btn-ghost btn-icon" onclick="show_screen('dashboard')" aria-label="Back">←</button>
+      <h1 class="header-title">Leave</h1>
+      <div></div>
+    </header>
+    <div id="leave-content" class="content"></div>
+  </div>
+
+  <!-- Expense Screen -->
+  <div id="screen-expense" class="screen">
+    <header class="header" role="banner">
+      <button class="btn btn-ghost btn-icon" onclick="show_screen('dashboard')" aria-label="Back">←</button>
+      <h1 class="header-title">Expense</h1>
+      <div></div>
+    </header>
+    <div id="expense-content" class="content"></div>
+  </div>
+
+  <!-- Salary Screen -->
+  <div id="screen-salary" class="screen">
+    <header class="header" role="banner">
+      <button class="btn btn-ghost btn-icon" onclick="show_screen('dashboard')" aria-label="Back">←</button>
+      <h1 class="header-title">Salary Slip</h1>
+      <div></div>
+    </header>
+    <div id="salary-content" class="content"></div>
+  </div>
+
+  <!-- Tasks Screen -->
+  <div id="screen-tasks" class="screen">
+    <header class="header" role="banner">
+      <button class="btn btn-ghost btn-icon" onclick="show_screen('dashboard')" aria-label="Back">←</button>
+      <h1 class="header-title">Tasks</h1>
+      <div></div>
+    </header>
+    <div id="tasks-content" class="content"></div>
+  </div>
+
+  <!-- Directory Screen -->
+  <div id="screen-directory" class="screen">
+    <header class="header" role="banner">
+      <button class="btn btn-ghost btn-icon" onclick="show_screen('dashboard')" aria-label="Back">←</button>
+      <h1 class="header-title">Directory</h1>
+      <div></div>
+    </header>
+    <div id="directory-content" class="content"></div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Primary navigation">
+    <a class="bottom-nav-item active" href="#" onclick="show_screen('dashboard'); return false;" aria-current="page">
+      <span class="bottom-nav-icon" aria-hidden="true">🏠</span>
+      <span>Home</span>
+    </a>
+    <a class="bottom-nav-item" href="#" onclick="show_screen('attendance'); return false;">
+      <span class="bottom-nav-icon" aria-hidden="true">📍</span>
+      <span>Attendance</span>
+    </a>
+    <a class="bottom-nav-item" href="#" onclick="show_screen('leave'); return false;">
+      <span class="bottom-nav-icon" aria-hidden="true">📅</span>
+      <span>Leave</span>
+    </a>
+    <a class="bottom-nav-item" href="#" onclick="show_screen('tasks'); return false;">
+      <span class="bottom-nav-icon" aria-hidden="true">✅</span>
+      <span>Tasks</span>
+    </a>
+    <a class="bottom-nav-item" href="#" onclick="do_logout(); return false;">
+      <span class="bottom-nav-icon" aria-hidden="true">👤</span>
+      <span>Logout</span>
+    </a>
+  </nav>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-label="Notifications"></div>
+
+  <!-- Offline Banner -->
+  <div class="offline-banner hidden" id="offline-banner" aria-live="assertive">
+    📴 You're offline. Changes will sync when reconnected.
+  </div>
+
 </div>
-
-<!-- Dashboard Screen -->
-<div id="screen-dashboard" class="ess-screen">
-    <div class="ess-header">
-        <h1>Kreativ ESS</h1>
-        <button class="ess-header-btn" onclick="do_logout()">⏏</button>
-    </div>
-    <div id="dashboard-content"></div>
-</div>
-
-<!-- Attendance Screen -->
-<div id="screen-attendance" class="ess-screen">
-    <div class="ess-header">
-        <button class="ess-header-btn" onclick="show_screen('dashboard')">←</button>
-        <h1>Attendance</h1>
-        <div></div>
-    </div>
-    <div id="attendance-content"></div>
-</div>
-
-<!-- Leave Screen -->
-<div id="screen-leave" class="ess-screen">
-    <div class="ess-header">
-        <button class="ess-header-btn" onclick="show_screen('dashboard')">←</button>
-        <h1>Leave</h1>
-        <div></div>
-    </div>
-    <div id="leave-content"></div>
-</div>
-
-<!-- Expense Screen -->
-<div id="screen-expense" class="ess-screen">
-    <div class="ess-header">
-        <button class="ess-header-btn" onclick="show_screen('dashboard')">←</button>
-        <h1>Expense</h1>
-        <div></div>
-    </div>
-    <div id="expense-content"></div>
-</div>
-
-<!-- Salary Screen -->
-<div id="screen-salary" class="ess-screen">
-    <div class="ess-header">
-        <button class="ess-header-btn" onclick="show_screen('dashboard')">←</button>
-        <h1>Salary Slip</h1>
-        <div></div>
-    </div>
-    <div id="salary-content"></div>
-</div>
-
-<!-- Tasks Screen -->
-<div id="screen-tasks" class="ess-screen">
-    <div class="ess-header">
-        <button class="ess-header-btn" onclick="show_screen('dashboard')">←</button>
-        <h1>Tasks</h1>
-        <div></div>
-    </div>
-    <div id="tasks-content"></div>
-</div>
-
-<!-- Directory Screen -->
-<div id="screen-directory" class="ess-screen">
-    <div class="ess-header">
-        <button class="ess-header-btn" onclick="show_screen('dashboard')">←</button>
-        <h1>Directory</h1>
-        <div></div>
-    </div>
-    <div id="directory-content"></div>
-</div>
-
-<!-- Bottom Navigation -->
-<div class="ess-bottom-nav" id="bottom-nav" style="display:none">
-    <div class="ess-nav-item active" onclick="show_screen('dashboard')">
-        <span class="ess-nav-icon">🏠</span>
-        <span>Home</span>
-    </div>
-    <div class="ess-nav-item" onclick="show_screen('attendance')">
-        <span class="ess-nav-icon">📍</span>
-        <span>Attendance</span>
-    </div>
-    <div class="ess-nav-item" onclick="show_screen('leave')">
-        <span class="ess-nav-icon">📅</span>
-        <span>Leave</span>
-    </div>
-    <div class="ess-nav-item" onclick="show_screen('tasks')">
-        <span class="ess-nav-icon">✅</span>
-        <span>Tasks</span>
-    </div>
-    <div class="ess-nav-item" onclick="do_logout()">
-        <span class="ess-nav-icon">👤</span>
-        <span>Logout</span>
-    </div>
-</div>
-
-<script>
-async function handle_login() {
-    const user = document.getElementById("login-user").value.trim();
-    const pass = document.getElementById("login-pass").value;
-    const err_el = document.getElementById("login-error");
-    if (!user || !pass) { err_el.innerHTML = '<div class="ess-error">Please enter credentials</div>'; return; }
-    err_el.innerHTML = '<div class="ess-loading">Signing in...</div>';
-    try {
-        await do_login(user, pass);
-        document.getElementById("bottom-nav").style.display = "flex";
-        show_screen("dashboard");
-    } catch (e) {
-        err_el.innerHTML = `<div class="ess-error">${e.message || "Login failed"}</div>`;
-    }
-}
-
-// Enter key on password field
-document.addEventListener("DOMContentLoaded", function() {
-    const pass = document.getElementById("login-pass");
-    if (pass) pass.addEventListener("keypress", function(e) { if (e.key === "Enter") handle_login(); });
-});
-</script>
 
 {% endblock %}
