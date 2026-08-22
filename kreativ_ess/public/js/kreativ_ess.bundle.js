@@ -618,6 +618,17 @@ async function loadQuotations() {
 			right: (r) => money(r.amount),
 			link: "quotations",
 			empty: "No quotations found.",
+			module: "quotations",
+			moduleLabel: "Quotation",
+			createEndpoint: "sales.quotation_create",
+			updateEndpoint: "sales.quotation_update",
+			detailEndpoint: "sales.quotation_detail",
+			formFields: [
+				{ name: "party_name", label: "Party Name", type: "text", required: true },
+				{ name: "transaction_date", label: "Date", type: "date", required: true },
+				{ name: "valid_till", label: "Valid Till", type: "date" },
+				{ name: "terms", label: "Terms", type: "textarea" },
+			],
 		});
 	} catch (err) {
 		setFailed("quotations-body", err, "quotations");
