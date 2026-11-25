@@ -1,4 +1,9 @@
-Metadata-Version: 2.1
-Name: kreativ-ess
+Metadata-Version: 2.4
+Name: kreativ_ess
 Version: 0.0.1
 Summary: Kreativ Gravures Employee Self Service
+Author: Kreativ Gravures
+Author-email: admin@kreativgravures.com
+Dynamic: author
+Dynamic: author-email
+Dynamic: summary
